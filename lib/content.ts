@@ -87,8 +87,9 @@ export const AREAS: Area[] = [
   },
 ];
 
-// Capstone challenge shown on the home page — tests skills from every area.
-export const FINAL_BOSS: Game = { code: 'g-boss', icon: '🏆', th: 'บอสไฟท์สุดท้าย', desc: 'ทดสอบทักษะคอมพิวเตอร์ทุกด้านในด่านเดียว', file: '/games/final-bossfight.html' };
+// Capstone challenge shown on the home page — tests the five basic-skills areas
+// (hardware, mouse, keyboard, browser, cyber safety), not every lesson.
+export const FINAL_BOSS: Game = { code: 'g-boss', icon: '🏆', th: 'บอสไฟท์สุดท้าย', desc: 'ทดสอบทักษะพื้นฐาน 5 ด้าน: ฮาร์ดแวร์ เมาส์ แป้นพิมพ์ เบราว์เซอร์ และความปลอดภัยไซเบอร์', file: '/games/final-bossfight.html' };
 
 // Every game code (area games + final boss) — for totals/progress math.
 // Areas may hold a flat `games` list or `modules` (each holding its own `games` list).

@@ -89,7 +89,7 @@ export default function Home() {
               </div>
               <div className="grid3">{MAIN_AREAS.map((a) => <AreaCard key={a.num} area={a} onDirectOpen={(area, game) => setQuickGame({ area, game })} />)}</div>
 
-              {/* ===== Final Boss capstone — tests skills from every area ===== */}
+              {/* ===== Final Boss capstone — tests the five basic-skills areas ===== */}
               <button
                 onClick={() => setBossOpen(true)}
                 className="card3d"
