@@ -22,7 +22,7 @@ Last updated: 2026-10-25
 | ✅ | Next.js security upgrade | `next` 16.2.10 → 16.4.3; `npm audit --omit=dev` now reports 0 vulnerabilities (was 6, 1 critical). Typecheck, lint and production build pass (2026-10-25) |
 | ✅ | README rewritten | Now describes the real structure (`public/games`, areas 0–6, shared `_lib` engines, env vars) instead of the old `area1–5.html` layout |
 | ✅ | Final boss fight wording | Home page, teacher guide and `content.ts` now say it tests the five basic-skills areas, not "every area" |
-| 🔴 | Fill the remaining narration gaps | Report-only audit (`node scripts/gen-audio-edge.mjs --dry`, 2026-10-25): a few texts per lesson have no clip and stay silent (the browser voice is deliberately not used). Counts: `final-bossfight` 20 (mostly headings/labels + one explanation sentence), `unit3-keyboard-master` 12 (single Thai keycap characters), `ai04` / `ai07` / `ai09` / `ai11` / `unit6` / `unit8` 9 each, `unit1` and `unit4` 1 each. Cosmetic, nothing breaks. Fixing means editing lesson files and recording clips, so it was left alone on purpose |
+| ✅ | Narration gaps filled | The 76 unrecorded strings were all in `final-bossfight.html`; recorded with `node scripts/gen-audio.mjs final-bossfight` (347 clips, 0 missing). `npm run check` passes. Use `gen-audio.mjs` (writes MP3 files), not `gen-audio-edge.mjs` (embeds base64 in the HTML). Note `gen-audio.mjs` prunes clips no longer referenced by the page |
 
 ---
 
