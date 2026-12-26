@@ -1,7 +1,8 @@
 // Progress lives only for the current session (sessionStorage): it is there while the
 // browser tab stays open and disappears when it is closed, so the next child on the same
-// laptop starts fresh. There are no accounts. The only thing that ever leaves the browser
-// is a name, once, when they clear the final boss fight (see /api/certify).
+// laptop starts fresh. There are no accounts. Nothing leaves the browser until they clear
+// the final boss fight and type their name: then the name, test score and these lesson
+// stars are saved once as a certification (see /api/certify).
 
 export type ProgressEntry = { stars: number; correct: number; total: number };
 

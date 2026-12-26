@@ -269,6 +269,11 @@
   }
   setInterval(decorate,1800);decorate();
 
+  if(!document.querySelector('script[data-dlf-ed]')){
+    var ed=document.createElement('script');ed.src='_lib/dlf-editorial.js';ed.setAttribute('data-dlf-ed','1');
+    (document.head||document.documentElement).appendChild(ed);
+  }
+
   // No greeting and no primer needed — embedded MP3 audio plays directly on any
   // click, including the very first click on a 🔊 button.
 })();

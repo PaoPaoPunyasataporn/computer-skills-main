@@ -10,10 +10,10 @@
 --
 -- Access model (enforced in the API route handlers, see lib/auth.ts):
 --   * There are NO student or teacher accounts. Kids play anonymously; progress
---     lives in the browser (localStorage).
+--     lives in the browser (sessionStorage) until certification.
 --   * When a child clears the final boss fight they type their name once. That
---     name (plus their score %) is written to `certifications` — the single
---     record this app keeps.
+--     name, their test score and their lesson results from the session are
+--     written to `certifications` — the single record this app keeps.
 --   * The operator opens /admin (guarded by ADMIN_PASSWORD) to see who passed.
 -- ============================================================================
 
@@ -28,6 +28,17 @@ create table if not exists certifications (
 -- Bring older databases (created before these columns existed) up to date.
 alter table certifications add column if not exists score integer;
 alter table certifications add column if not exists grade_level text;
+
+-- Game results synced at the moment of certification (all from that browser session).
+--   correct / total : final test answers right / questions asked
+--   lessons_done    : lessons with at least one star
+--   stars           : stars summed across lessons (each lesson 0-3)
+--   lessons         : per-lesson stars, e.g. {"g-explorer": 3, "g-click": 2}
+alter table certifications add column if not exists correct integer;
+alter table certifications add column if not exists total integer;
+alter table certifications add column if not exists lessons_done integer;
+alter table certifications add column if not exists stars integer;
+alter table certifications add column if not exists lessons jsonb;
 
 create index if not exists certifications_created_idx on certifications(created_at desc);
 

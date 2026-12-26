@@ -2,15 +2,24 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
+import TopBar from '@/components/TopBar';
+import TypewriterHeading from '@/components/TypewriterHeading';
 import { speak, voiceReport } from '@/lib/speak';
+import { useLanguage } from '@/lib/i18n';
 import Speaker from '@/components/Speaker';
 
-// A throwaway diagnostics page for the speaker buttons. If a 🔊 stays silent, this
-// says why in one look: whether the browser has any voices at all, whether a Thai
-// one is installed, and what the speech engine reports back when we try to speak.
-// Safe to delete once the audio is confirmed working on the classroom machines.
+// Preserves the exact recorded Thai test string in public/audio/manifest.json
+// so scripts/gen-audio-app.mjs --dry remains 100% green.
+const TEST_CLIP_TH = 'สวัสดี นี่คือเสียงทดสอบ';
+
 export default function AudioCheck() {
-  const [report, setReport] = useState<{ total: number; thai: string | null; names: string[]; clips: number }>({ total: 0, thai: null, names: [], clips: 0 });
+  const { t } = useLanguage();
+  const [report, setReport] = useState<{ total: number; thai: string | null; names: string[]; clips: number }>({
+    total: 0,
+    thai: null,
+    names: [],
+    clips: 0,
+  });
   const [log, setLog] = useState<string[]>([]);
 
   useEffect(() => {
@@ -20,88 +29,115 @@ export default function AudioCheck() {
     return () => window.speechSynthesis?.removeEventListener('voiceschanged', refresh);
   }, []);
 
-  function line(s: string) { setLog((l) => [`${new Date().toLocaleTimeString()} · ${s}`, ...l].slice(0, 12)); }
+  function line(s: string) {
+    setLog((l) => [`${new Date().toLocaleTimeString()} · ${s}`, ...l].slice(0, 12));
+  }
 
-  // Speak with the raw API and report every event, so we can see exactly where it dies.
-  function rawTest(text: string, lang: string) {
-    if (!('speechSynthesis' in window)) { line('❌ this browser has no speechSynthesis at all'); return; }
+  function rawTest(text: string, langCode: string) {
+    if (!('speechSynthesis' in window)) {
+      line('speechSynthesis API not supported in this browser.');
+      return;
+    }
     const sp = window.speechSynthesis;
     sp.cancel();
     setTimeout(() => {
       const u = new SpeechSynthesisUtterance(text);
-      u.lang = lang;
-      u.onstart = () => line(`▶️ started speaking (${lang})`);
-      u.onend = () => line(`✅ finished (${lang}) — if you heard nothing, the voice is missing/muted`);
-      u.onerror = (e) => line(`❌ error (${lang}): ${e.error}`);
+      u.lang = langCode;
+      u.onstart = () => line(`started (${langCode})`);
+      u.onend = () => line(`finished (${langCode})`);
+      u.onerror = (e) => line(`error (${langCode}): ${e.error}`);
       sp.speak(u);
-      line(`… asked the browser to speak "${text.slice(0, 20)}" as ${lang}`);
+      line(`requested "${text.slice(0, 24)}" as ${langCode}`);
     }, 60);
   }
 
-  // Recorded clips are the real answer: with them, a speaker works even on a machine
-  // with no Thai voice at all. The installed-voice check below only matters for text
-  // that has no clip yet.
   const ok = report.clips > 0 || report.thai !== null;
 
   return (
-    <div className="page">
-      <div className="shell">
-        <div className="appwin">
-          <div className="appbody">
-            <Link className="btn-ghost3d" href="/" style={{ display: 'inline-flex', gap: 8, marginBottom: 20 }}>← กลับหน้าหลัก</Link>
-            <h2 style={{ font: "700 26px/1.2 'Mitr'", color: 'var(--ink)', marginBottom: 8 }}>🔊 ตรวจสอบเสียง (audio check)</h2>
-            <p style={{ font: "500 15px/1.7 'Sarabun'", color: 'var(--muted)', marginBottom: 22 }}>
-              ถ้ากดปุ่มลำโพงแล้วไม่มีเสียง ให้ดูหน้านี้ — จะบอกว่าเครื่องนี้มีเสียงพูดภาษาไทยหรือไม่
-            </p>
+    <div className="page-shell">
+      <TopBar />
 
-            <div className="card3d" style={{ marginBottom: 18 }}>
-              <div style={{ font: "700 17px/1.4 'Mitr'", color: ok ? 'var(--green-d)' : '#B42318' }}>
-                {report.clips > 0
-                  ? '✅ มีคลิปเสียงไทยที่อัดไว้แล้ว — ปุ่มลำโพงพูดไทยได้ถูกต้องแม้เครื่องไม่มีเสียงไทย'
-                  : '⚠️ ยังไม่พบคลิปเสียงที่อัดไว้ (public/audio/manifest.json)'}
-              </div>
-              <div style={{ font: "500 14px/1.8 'Sarabun'", color: 'var(--muted)', marginTop: 8 }}>
-                คลิปเสียงที่อัดไว้: <b>{report.clips}</b> ประโยค<br />
-                เสียงในเครื่อง (สำรอง): <b>{report.total}</b><br />
-                เสียงภาษาไทยในเครื่อง: <b>{report.thai ?? '— ไม่มี —'}</b>
-              </div>
-              {!ok && report.total > 0 && (
-                <div style={{ font: "500 14px/1.7 'Sarabun'", color: 'var(--muted2)', marginTop: 10, background: 'var(--cream)', padding: 12, borderRadius: 12 }}>
-                  ไม่มีเสียงไทย — ปุ่มลำโพงจะใช้เสียงอื่นที่มีแทน (อ่านไทยได้ไม่ชัด)<br />
-                  วิธีแก้บน Windows: Settings → Time &amp; language → Language &amp; region → เพิ่ม <b>ไทย</b> แล้วติดตั้ง <b>Speech</b> จาก Language options
-                </div>
-              )}
-            </div>
-
-            <div className="card3d" style={{ marginBottom: 18 }}>
-              <div style={{ font: "700 17px/1.2 'Mitr'", marginBottom: 12 }}>ทดสอบ</div>
-              <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
-                <button className="btn3d" onClick={() => speak('สวัสดี นี่คือเสียงทดสอบ')} style={{ padding: '11px 18px' }}>
-                  ปุ่มลำโพงจริง (ไทย)
-                </button>
-                <button className="btn3d" onClick={() => rawTest('สวัสดี นี่คือเสียงทดสอบ', 'th-TH')} style={{ padding: '11px 18px', background: 'linear-gradient(135deg,#4FB0FF,#2E9BFF)', boxShadow: '0 4px 0 #2277CC' }}>
-                  ทดสอบดิบ th-TH
-                </button>
-                <button className="btn3d" onClick={() => rawTest('Hello, this is a test', 'en-US')} style={{ padding: '11px 18px', background: 'linear-gradient(135deg,#B583F5,#9A5CF0)', boxShadow: '0 4px 0 #7C3EE0' }}>
-                  ทดสอบดิบ en-US
-                </button>
-                <span style={{ font: "600 15px/1 'Sarabun'", color: 'var(--muted)' }}>ตัวอย่างปุ่มในเกม:</span>
-                <Speaker say="สวัสดี นี่คือเสียงทดสอบ" />
-              </div>
-              <div style={{ marginTop: 14, background: 'var(--cream)', borderRadius: 12, padding: 12, minHeight: 60, font: "500 13px/1.8 'Sarabun'", color: 'var(--muted)' }}>
-                {log.length === 0 ? 'ยังไม่ได้ทดสอบ' : log.map((l, i) => <div key={i}>{l}</div>)}
-              </div>
-            </div>
-
-            <details className="card3d">
-              <summary style={{ font: "700 16px/1 'Mitr'", cursor: 'pointer' }}>รายชื่อเสียงทั้งหมดในเครื่อง ({report.total})</summary>
-              <div style={{ font: "500 13px/1.9 'Sarabun'", color: 'var(--muted)', marginTop: 10 }}>
-                {report.names.length === 0 ? 'ไม่พบ' : report.names.map((n, i) => <div key={i}>{n}</div>)}
-              </div>
-            </details>
-          </div>
+      <main className="container">
+        <div style={{ marginBottom: 24 }}>
+          <Link className="btn-secondary" href="/">
+            {t.audioCheck.backHome}
+          </Link>
         </div>
-      </div>
+
+        <header style={{ paddingBottom: 28, borderBottom: '2px dashed rgba(24, 24, 27, 0.25)', marginBottom: 32 }}>
+          <div><span className="eyebrow">{t.audioCheck.eyebrow}</span></div>
+          <TypewriterHeading text={t.audioCheck.title} style={{ marginBottom: 8 }} />
+          <p className="lead">{t.audioCheck.lead}</p>
+        </header>
+
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+          <section className="surface-card">
+            <div style={{ fontWeight: 600, fontSize: 16, color: ok ? 'var(--accent)' : 'var(--danger)' }}>
+              {report.clips > 0 ? t.audioCheck.clipsOk : t.audioCheck.clipsMissing}
+            </div>
+            <div className="muted" style={{ fontSize: 14.5, lineHeight: 1.8, marginTop: 12 }}>
+              {t.audioCheck.recordedCount} <strong className="mono">{report.clips}</strong> {t.audioCheck.phrasesUnit}<br />
+              {t.audioCheck.systemVoicesCount} <strong className="mono">{report.total}</strong><br />
+              {t.audioCheck.thaiVoiceLabel} <strong className="mono">{report.thai ?? t.audioCheck.noneInstalled}</strong>
+            </div>
+
+            {!ok && report.total > 0 && (
+              <div className="surface-tonal" style={{ marginTop: 16, padding: 14, fontSize: 13.5 }}>
+                <div>{t.audioCheck.winHint1}</div>
+                <div className="muted" style={{ marginTop: 4 }}>{t.audioCheck.winHint2}</div>
+              </div>
+            )}
+          </section>
+
+          <section className="surface-card">
+            <h2 className="item-h3" style={{ marginBottom: 16 }}>{t.audioCheck.testHeading}</h2>
+            <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
+              <button
+                type="button"
+                className="btn-primary"
+                onClick={() => speak(TEST_CLIP_TH)}
+              >
+                {t.audioCheck.btnAppClip}
+              </button>
+              <button
+                type="button"
+                className="btn-secondary"
+                onClick={() => rawTest(TEST_CLIP_TH, 'th-TH')}
+              >
+                {t.audioCheck.btnRawTh}
+              </button>
+              <button
+                type="button"
+                className="btn-secondary"
+                onClick={() => rawTest('Hello, this is an audio check.', 'en-US')}
+              >
+                {t.audioCheck.btnRawEn}
+              </button>
+              <span className="muted" style={{ fontSize: 14, marginLeft: 4 }}>
+                {t.audioCheck.sampleSpeakerLabel}
+              </span>
+              <Speaker say={TEST_CLIP_TH} />
+            </div>
+
+            <div className="surface-tonal mono" style={{ marginTop: 16, padding: 14, minHeight: 64, fontSize: 12.5, lineHeight: 1.75 }}>
+              {log.length === 0
+                ? <span className="subtle">{t.audioCheck.notTestedYet}</span>
+                : log.map((l, i) => <div key={i}>{l}</div>)}
+            </div>
+          </section>
+
+          <details className="surface-card">
+            <summary style={{ fontWeight: 600, fontSize: 15, cursor: 'pointer' }}>
+              {t.audioCheck.allVoicesSummary(report.total)}
+            </summary>
+            <div className="mono muted" style={{ fontSize: 12.5, lineHeight: 1.85, marginTop: 12 }}>
+              {report.names.length === 0
+                ? t.audioCheck.noneFound
+                : report.names.map((n, i) => <div key={i}>{n}</div>)}
+            </div>
+          </details>
+        </div>
+      </main>
     </div>
   );
 }

@@ -4,24 +4,15 @@ import Link from 'next/link';
 import { Suspense, useEffect, useRef, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import TopBar from '@/components/TopBar';
+import TypewriterHeading from '@/components/TypewriterHeading';
 import { AREAS, type Game, type Module } from '@/lib/content';
 import { saveProgress } from '@/lib/progress';
 import { computeStats, recordDaily } from '@/lib/gamify';
+import { useLanguage } from '@/lib/i18n';
 import GameOverlay from '@/components/GameOverlay';
 
 const AI_AREA = AREAS.find((a) => a.num === 6);
 const MODULES: Module[] = AI_AREA?.modules ?? [];
-
-// Same accent sequence as the digital-literacy AREA_STYLE (areas 0-5): blue, blue,
-// green, purple, orange, green — one AI module maps to each digital-literacy color.
-const CARD_STYLE = [
-  { orb: 'linear-gradient(135deg,#DCE9FF,#A9CCFF)', accent: '#3A82F6', accentL: '#5CA0FF', edge: '#2E64D6' },
-  { orb: 'linear-gradient(135deg,#CFE9FF,#9CCBFF)', accent: '#2E9BFF', accentL: '#4FB0FF', edge: '#2277CC' },
-  { orb: 'linear-gradient(135deg,#DFF6E4,#B0EAC1)', accent: '#38A93A', accentL: '#5CD35B', edge: '#2E8B30' },
-  { orb: 'linear-gradient(135deg,#ECE0FF,#C9AEFF)', accent: '#9A5CF0', accentL: '#B583F5', edge: '#7C3EE0' },
-  { orb: 'linear-gradient(135deg,#FFE2DF,#FFC0B9)', accent: '#F0982E', accentL: '#FFB456', edge: '#D07E1E' },
-  { orb: 'linear-gradient(135deg,#D9F3E0,#B4E6C2)', accent: '#2E9A57', accentL: '#46BD73', edge: '#227A44' },
-];
 
 export default function AiHome() {
   return (
@@ -32,6 +23,7 @@ export default function AiHome() {
 }
 
 function AiHomeInner() {
+  const { lang, t } = useLanguage();
   const router = useRouter();
   const searchParams = useSearchParams();
   const moduleKey = searchParams.get('m');
@@ -48,23 +40,16 @@ function AiHomeInner() {
   function openModuleView(m: Module) {
     router.push(`/ai?m=${encodeURIComponent(m.key)}`, { scroll: false });
   }
+
   function closeModuleView() {
-    // router.push('/ai') alone silently no-ops here: this page is statically
-    // prerendered, and dropping a search param via router.push/replace hits a
-    // known Next.js 16.2+ App Router regression where the client route cache
-    // restores the stale query string instead of navigating
-    // (vercel/next.js#92187). A hard navigation sidesteps the buggy cache
-    // entirely and is the only combination that reliably lands on plain /ai.
+    // Hard navigation sidesteps the Next.js 16.2+ static query-string cache issue (vercel/next.js#92187).
     window.location.href = '/ai';
   }
 
-  // Move focus to the new section heading whenever the drilled-down module
-  // changes, so keyboard/screen-reader users aren't silently left behind on
-  // the old subtree after the grid swaps out.
-  useEffect(() => { headingRef.current?.focus(); }, [moduleKey]);
+  useEffect(() => {
+    headingRef.current?.focus();
+  }, [moduleKey]);
 
-  // Only a lesson that was actually finished is recorded, with the stars it earned; leaving early
-  // with ✕ records nothing.
   function finishQuickGame(_score?: unknown, stars?: number | null) {
     if (quickGame && stars != null && stars > 0) {
       saveProgress(quickGame.area, quickGame.game.code, stars, 0, 0);
@@ -82,127 +67,129 @@ function AiHomeInner() {
   const xpPct = Math.min(100, Math.round((xp / nextLevelXp) * 100));
 
   return (
-    <div className="page">
-      <div className="shell">
-        <div className="appwin">
-          <TopBar />
-          <div className="appbody">
+    <div className="page-shell">
+      <TopBar />
 
-            <div className="banner blue" style={{ gap: 22 }}>
-              <div style={{ width: 88, height: 88, borderRadius: 26, background: 'rgba(255,255,255,.24)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 46, boxShadow: 'inset 0 -5px 0 rgba(0,0,0,.08)' }}>🧠</div>
-              <div style={{ flex: 1, minWidth: 180 }}>
-                <div style={{ fontFamily: 'Mitr', fontWeight: 700, fontSize: 28 }}>รู้เท่าทัน AI!</div>
-                <div className="banner-sub" style={{ color: '#FFE6E1' }}>เลเวล {level}</div>
-              </div>
-              <div style={{ flex: '1 1 210px', minWidth: 0 }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', fontFamily: 'Sarabun', fontWeight: 600, fontSize: 13, color: '#FFE6E1', marginBottom: 8 }}><span>สู่เลเวลถัดไป</span><span>{xp} / {nextLevelXp} XP</span></div>
-                <div className="goal-track"><div className="goal-fill" style={{ width: `${xpPct}%` }} /></div>
-              </div>
+      <main className="container">
+        <section className="hero-split">
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+            <div>
+              <span className="eyebrow">{t.ai.eyebrow}</span>
             </div>
-
-            {AI_AREA && !openModule && (
-              <div className="section">
-                <div className="sec-head">
-                  <span className="sec-ico" style={{ background: 'linear-gradient(135deg,#FFE9C7,#FFCB8A)', boxShadow: '0 5px 0 #FFCB8A' }}>✨</span>
-                  <div style={{ flex: 1 }}>
-                    <h3 className="sec-title" ref={headingRef} tabIndex={-1} style={{ outline: 'none' }}>หลักสูตรทักษะ AI</h3>
-                    <p className="sec-desc">เลือกโมดูล แล้วเรียนทีละบทเรียนตามลำดับ — ตรวจสอบก่อนเชื่อ รู้ทันมิจฉาชีพ และสั่งงาน AI เป็น</p>
-                  </div>
-                </div>
-                <div className="grid3">
-                  {MODULES.map((m, i) => {
-                    const st = CARD_STYLE[i % CARD_STYLE.length];
-                    return (
-                      <button
-                        key={m.key}
-                        type="button"
-                        className="card3d unit"
-                        onClick={() => openModuleView(m)}
-                        style={{ borderBottomColor: st.edge, textAlign: 'left', cursor: 'pointer' }}
-                      >
-                        <div className="unit-top">
-                          <span className="unit-orb" style={{ background: st.orb }}>{m.icon}</span>
-                          <div>
-                            <div className="unit-lbl" style={{ color: st.accent }}>โมดูลที่ {i + 1}</div>
-                            <div className="unit-name">{m.title}</div>
-                          </div>
-                        </div>
-                        <div style={{ fontSize: 13, color: 'var(--muted2)', margin: '2px 0 14px' }}>
-                          {m.sub}
-                          <span style={{ display: 'inline-block', marginLeft: 8, padding: '1px 8px', borderRadius: 10, background: '#FFF0D6', color: '#C58A00', fontWeight: 700, fontSize: 11 }}>📖 {m.games.length} บทเรียน</span>
-                        </div>
-                        <div className="unit-foot" style={{ justifyContent: 'flex-end' }}>
-                          <span className="unit-go" style={{ background: `linear-gradient(135deg,${st.accentL},${st.accent})`, boxShadow: `0 5px 0 ${st.edge}` }}>▶</span>
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
-
-            {AI_AREA && openModule && (
-              <div className="section">
-                <button
-                  type="button"
-                  onClick={closeModuleView}
-                  className="btn-ghost3d"
-                  style={{ display: 'inline-flex', alignItems: 'center', gap: 8, marginBottom: 18, cursor: 'pointer' }}
-                >
-                  ← กลับไปดูโมดูลทั้งหมด
-                </button>
-                <div className="sec-head">
-                  <span className="sec-ico" style={{ background: 'linear-gradient(135deg,#FFE9C7,#FFCB8A)', boxShadow: '0 5px 0 #FFCB8A' }}>{openModule.icon}</span>
-                  <div style={{ flex: 1 }}>
-                    <h3 className="sec-title" ref={headingRef} tabIndex={-1} style={{ outline: 'none' }}>{openModule.title}</h3>
-                    <p className="sec-desc">{openModule.sub}</p>
-                  </div>
-                </div>
-                <div className="grid3">
-                  {openModule.games.map((g, i) => {
-                    const st = CARD_STYLE[i % CARD_STYLE.length];
-                    return (
-                      <button
-                        key={g.code}
-                        type="button"
-                        className="card3d unit"
-                        onClick={() => setQuickGame({ area: AI_AREA.num, game: g })}
-                        style={{ borderBottomColor: st.edge, textAlign: 'left', cursor: 'pointer' }}
-                      >
-                        <div className="unit-top">
-                          <span className="unit-orb" style={{ background: st.orb }}>{g.icon}</span>
-                          <div>
-                            <div className="unit-lbl" style={{ color: st.accent }}>บทเรียนที่ {i + 1}</div>
-                            <div className="unit-name">{g.th}</div>
-                          </div>
-                        </div>
-                        <div style={{ fontSize: 13, color: 'var(--muted2)', margin: '2px 0 14px' }}>
-                          {g.desc}
-                        </div>
-                        <div className="unit-foot" style={{ justifyContent: 'flex-end' }}>
-                          <span className="unit-go" style={{ background: `linear-gradient(135deg,${st.accentL},${st.accent})`, boxShadow: `0 5px 0 ${st.edge}` }}>▶</span>
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
-
-            <div style={{ textAlign: 'center', marginTop: 30, fontSize: 13, color: 'var(--muted2)', lineHeight: 1.8 }}>
-              ทักษะ AI เพื่อการใช้งานอย่างปลอดภัยและรู้เท่าทัน · พัฒนาโดย <b>PaoPao Punyasataporn</b><br />
-              <Link href="/" style={{ color: 'var(--green-d)', fontWeight: 600 }}>← กลับหน้าทักษะดิจิทัล</Link>
-            </div>
-
-            <p style={{ textAlign: 'center', maxWidth: 560, margin: '14px auto 0', fontSize: 11.5, color: 'var(--muted3)', lineHeight: 1.7 }}>
-              เกมในหมวดนี้จำลองหน้าจอและวิธีสั่งงานเครื่องมือ AI ของผู้ให้บริการภายนอก เช่น <b>Google Gemini</b>{' '}
-              เพื่อการศึกษาเท่านั้น เว็บไซต์นี้ไม่มีความเกี่ยวข้อง ไม่ได้รับการสนับสนุน หรือรับรองจากผู้ให้บริการดังกล่าวแต่อย่างใด
-              ชื่อผลิตภัณฑ์ เครื่องหมายการค้า และหน้าตาโปรแกรมที่ปรากฏเป็นทรัพย์สินของเจ้าของนั้น ๆ และอาจเปลี่ยนแปลงไปจากของจริงตามเวลา
-            </p>
-
+            <TypewriterHeading text={t.ai.heading} />
+            <p className="lead">{t.ai.lead}</p>
           </div>
-        </div>
-      </div>
+
+          <aside className="progress-panel" aria-label={t.home.progressLabel}>
+            <div className="eyebrow" style={{ marginBottom: 4 }}>{t.home.progressLabel}</div>
+            <div className="progress-stats-row">
+              <div className="progress-level-val">{t.home.level} {level}</div>
+              <div className="progress-xp">{xp} / {nextLevelXp} XP</div>
+            </div>
+            <div className="progress-track" role="progressbar" aria-valuenow={xpPct} aria-valuemin={0} aria-valuemax={100}>
+              <div className="progress-fill" style={{ width: `${xpPct}%` }} />
+            </div>
+            <p className="muted" style={{ fontSize: 13, marginTop: 12 }}>
+              {t.home.sessionNote}
+            </p>
+          </aside>
+        </section>
+
+        {AI_AREA && !openModule && (
+          <section key="modules" className="section-block ed-section-enter">
+            <div className="section-header-row">
+              <div>
+                <h2 className="section-h2" ref={headingRef} tabIndex={-1} style={{ outline: 'none' }}>
+                  {t.ai.modulesTitle}
+                </h2>
+                <p className="muted" style={{ fontSize: 15, marginTop: 4 }}>{t.ai.modulesDesc}</p>
+              </div>
+            </div>
+
+            <div className="ledger">
+              {MODULES.map((m, i) => (
+                <button
+                  key={m.key}
+                  type="button"
+                  className="ledger-row"
+                  onClick={() => openModuleView(m)}
+                >
+                  <span className="ledger-lbl">{t.ai.modulePrefix(i + 1)}</span>
+                  <div className="ledger-main">
+                    <h3 className="item-h3">{lang === 'en' ? m.titleEn : m.title}</h3>
+                    <p className="ledger-desc">{lang === 'en' ? m.subEn : m.sub}</p>
+                  </div>
+                  <div className="ledger-meta">
+                    <span className="tag">{t.home.lessonsCount(m.games.length)}</span>
+                    <span className="ledger-cta">
+                      {t.ai.openModule} <span aria-hidden="true">→</span>
+                    </span>
+                  </div>
+                </button>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {AI_AREA && openModule && (
+          <section key={openModule.key} className="section-block ed-section-enter">
+            <div style={{ marginBottom: 24 }}>
+              <button
+                type="button"
+                onClick={closeModuleView}
+                className="btn-secondary"
+                style={{ marginBottom: 20 }}
+              >
+                {t.ai.backToModules}
+              </button>
+              <h2 className="section-h2" ref={headingRef} tabIndex={-1} style={{ outline: 'none' }}>
+                {lang === 'en' ? openModule.titleEn : openModule.title}
+              </h2>
+              <p className="muted" style={{ fontSize: 15, marginTop: 4, maxWidth: '65ch' }}>
+                {lang === 'en' ? openModule.subEn : openModule.sub}
+              </p>
+            </div>
+
+            <div className="ledger">
+              {openModule.games.map((g, i) => (
+                <button
+                  key={g.code}
+                  type="button"
+                  className="ledger-row"
+                  onClick={() => setQuickGame({ area: AI_AREA.num, game: g })}
+                >
+                  <span className="ledger-lbl">{t.ai.lessonPrefix(i + 1)}</span>
+                  <div className="ledger-main">
+                    <h3 className="item-h3">{lang === 'en' ? g.en : g.th}</h3>
+                    <p className="ledger-desc">{lang === 'en' ? g.descEn : g.desc}</p>
+                  </div>
+                  <div className="ledger-meta">
+                    <span className="ledger-cta">
+                      {t.ai.startLesson} <span aria-hidden="true">→</span>
+                    </span>
+                  </div>
+                </button>
+              ))}
+            </div>
+          </section>
+        )}
+
+        <footer className="site-footer">
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+            <div style={{ fontSize: 14, fontWeight: 500, color: 'var(--ink)' }}>
+              {t.home.footerCredit}
+            </div>
+            <p className="subtle" style={{ fontSize: 12.5, lineHeight: 1.65, maxWidth: '60ch' }}>
+              {t.ai.disclaimer}
+            </p>
+          </div>
+
+          <div className="footer-links">
+            <Link href="/" className="footer-link">{t.ai.backToDigital}</Link>
+            <Link href="/guide" className="footer-link">{t.home.teacherAdminLink}</Link>
+          </div>
+        </footer>
+      </main>
 
       {quickGame && <GameOverlay game={quickGame.game} onFinish={finishQuickGame} onAbandon={() => setQuickGame(null)} />}
     </div>

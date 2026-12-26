@@ -230,5 +230,49 @@
     });}catch(e){}
     DLF_SELS.forEach(function(sel){try{document.querySelectorAll(sel).forEach(readable);}catch(e){}});
   }
-  setInterval(decorate,700);decorate();
+  // Speaker buttons for answer choices. Choices are <button>s (controls), so the 🔊 is a sibling
+  // overlay pinned to the button's right edge: clicking it never triggers the answer, and it still
+  // works while the choice button is disabled after answering.
+  var DLF_CHOICE_RE=/opt|choice|mcopt|toggle-opt|vbtn|cluechip|searchres|cs-pb|cs-chip|tokenchip|basketbtn|lf-hot|hotspot/i;
+  // true when the button's text is Thai now, or was Thai before the editorial layer translated it to English
+  function dlfHadThai(b,t){
+    if(/[฀-๿]/.test(t))return true;
+    var w=document.createTreeWalker(b,NodeFilter.SHOW_TEXT,null),n;
+    while((n=w.nextNode())){if(n._dlfTh)return true;}
+    return false;
+  }
+  function dlfChoiceText(b){return dlfClean(b.textContent||'');}
+  function dlfChoices(){
+    try{
+      document.querySelectorAll('button').forEach(function(b){
+        if(b._dlfSpk||b.classList.contains('dlf-lang-btn')||b.classList.contains('dlf-say'))return;
+        if(!DLF_CHOICE_RE.test(b.className||''))return;
+        var t=dlfChoiceText(b);
+        if(t.length<2||t.length>220||!dlfHadThai(b,t))return;
+        if(!b.parentNode)return;
+        var s=document.createElement('span');s.className='dlf-say dlf-say-choice';s.textContent='🔊';s.title='อ่านออกเสียง';
+        s.setAttribute('role','button');s.setAttribute('aria-label','อ่านออกเสียง');
+        s.style.cssText='position:absolute;z-index:3;margin:0;width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-size:14px;cursor:pointer';
+        s.onclick=function(ev){ev.stopPropagation();ev.preventDefault();var cur=dlfChoiceText(b);if(!cur)return;
+          s.classList.add('playing');dlf.speak(cur);setTimeout(function(){s.classList.remove('playing');},1200);};
+        b.parentNode.insertBefore(s,b.nextSibling);
+        b._dlfSpk=s;s._dlfBtn=b;
+        b.style.paddingRight=Math.max(parseInt(getComputedStyle(b).paddingRight)||0,40)+'px';
+      });
+      document.querySelectorAll('.dlf-say-choice').forEach(function(s){
+        var b=s._dlfBtn;
+        if(!b||!b.isConnected||b.parentNode!==s.parentNode){s.remove();return;}
+        if(!b.offsetParent){s.style.display='none';return;}
+        s.style.display='flex';
+        s.style.left=(b.offsetLeft+b.offsetWidth-34)+'px';
+        s.style.top=(b.offsetTop+Math.max(0,(b.offsetHeight-26)/2))+'px';
+      });
+    }catch(e){}
+  }
+  window.addEventListener('resize',dlfChoices);
+  setInterval(decorate,700);setInterval(dlfChoices,250);decorate();dlfChoices();
+  if(!document.querySelector('script[data-dlf-ed]')){
+    var ed=document.createElement('script');ed.src='_lib/dlf-editorial.js';ed.setAttribute('data-dlf-ed','1');
+    (document.head||document.documentElement).appendChild(ed);
+  }
 })();

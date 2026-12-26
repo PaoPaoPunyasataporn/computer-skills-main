@@ -2,23 +2,12 @@
 
 import { useState } from 'react';
 import type { BossScore } from '@/components/GameOverlay';
-import { GRADE_LEVELS } from '@/lib/grade-levels';
+import { GRADE_LEVELS, formatGradeLevel } from '@/lib/grade-levels';
+import { useLanguage } from '@/lib/i18n';
+import { getProgressMap } from '@/lib/progress';
 
-// Shown after a child clears the final boss fight. They type their name once;
-// we record it (POST /api/certify) and render it onto a certificate. If the boss
-// reported a score, we save and show it too.
-//
-// ─── DROPPING IN THE REAL TEMPLATE ────────────────────────────────────────────
-// The operator will supply a certificate image later. Save it to
-//   public/certificate-template.png   (or .jpg — update CERT_TEMPLATE below)
-// and it becomes the certificate background automatically. Until then a built-in
-// decorative fallback is shown. Nudge NAME_TOP to line the name up with the blank
-// line on the real template.
 const CERT_TEMPLATE = '/certificate-template.png';
-// Coordinates for the real 2000×1414 px template, measured directly off the
-// template's printed underlines (pixel-scanned: name blank spans x 1271–1651 at
-// y≈645; date blank spans x 1356–1696 at y≈787) so the text sits centered on
-// each line rather than eyeballed.
+// Coordinates measured directly off the 2000×1414 px template underlines.
 const NAME_X = 1461;
 const NAME_Y = 632;
 const NAME_MAX_WIDTH = 380;
@@ -26,39 +15,70 @@ const DATE_X = 1526;
 const DATE_Y = 778;
 const DATE_MAX_WIDTH = 340;
 
-export default function CertificateModal({ score = null, onClose }: { score?: BossScore | null; onClose: () => void }) {
+export default function CertificateModal({
+  score = null,
+  onClose,
+}: {
+  score?: BossScore | null;
+  onClose: () => void;
+}) {
+  const { lang, t } = useLanguage();
   const [name, setName] = useState('');
   const [gradeLevel, setGradeLevel] = useState('');
-  const [issued, setIssued] = useState('');   // the name once submitted
+  const [issued, setIssued] = useState('');
   const [busy, setBusy] = useState(false);
   const [downloading, setDownloading] = useState(false);
   const [downloaded, setDownloaded] = useState(false);
-  const [err, setErr] = useState('');
+  const [errKey, setErrKey] = useState<'grade' | 'name' | 'download' | null>(null);
 
   const scoreText = score ? `${score.correct}/${score.total} (${score.percent}%)` : null;
-  const issuedDate = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+  const issuedDate = new Date().toLocaleDateString('en-GB', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  });
   const previewNameScale = issued ? Math.max(0.52, Math.min(1, 27 / [...issued].length)) : 1;
 
+  const errText =
+    errKey === 'grade'
+      ? t.cert.errPickGrade
+      : errKey === 'name'
+        ? t.cert.errTypeName
+        : errKey === 'download'
+          ? t.cert.errDownloadFailed
+          : '';
+
   async function submit() {
-    if (busy) return;   // guard against rapid double-Enter firing two concurrent POSTs
+    if (busy) return;
     const clean = name.trim().replace(/\s+/g, ' ').slice(0, 60);
-    if (!gradeLevel) { setErr('เลือกระดับชั้นของหนูก่อนนะ'); return; }
-    if (!clean) { setErr('พิมพ์ชื่อของหนูก่อนนะ'); return; }
-    setBusy(true); setErr('');
-    // Show the earned certificate immediately. Recording is deliberately
-    // non-blocking so a slow database cannot interrupt this reward moment.
+    if (!gradeLevel) {
+      setErrKey('grade');
+      return;
+    }
+    if (!clean) {
+      setErrKey('name');
+      return;
+    }
+    setBusy(true);
+    setErrKey(null);
     setIssued(clean);
     setBusy(false);
     try {
       const response = await fetch('/api/certify', {
-        method: 'POST', headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ name: clean, gradeLevel, score: score ? score.percent : null }),
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          name: clean,
+          gradeLevel,
+          score: score ? score.percent : null,
+          correct: score ? score.correct : null,
+          total: score ? score.total : null,
+          lessons: Object.fromEntries(Object.entries(getProgressMap()).map(([code, e]) => [code, e.stars])),
+        }),
       });
       if (!response.ok) console.error('Could not record certification');
     } catch {
       console.error('Could not record certification');
-    } finally {
-      // The certificate remains available even if the optional server record fails.
     }
   }
 
@@ -68,7 +88,10 @@ export default function CertificateModal({ score = null, onClose }: { score?: Bo
     try {
       const image = new Image();
       image.src = CERT_TEMPLATE;
-      await new Promise<void>((resolve, reject) => { image.onload = () => resolve(); image.onerror = () => reject(new Error('template failed to load')); });
+      await new Promise<void>((resolve, reject) => {
+        image.onload = () => resolve();
+        image.onerror = () => reject(new Error('template failed to load'));
+      });
 
       const canvas = document.createElement('canvas');
       canvas.width = image.naturalWidth;
@@ -77,10 +100,6 @@ export default function CertificateModal({ score = null, onClose }: { score?: Bo
       if (!ctx) throw new Error('canvas unavailable');
       ctx.drawImage(image, 0, 0);
 
-      // Shrink long names until they actually fit inside the printed name line.
-      // No floor: fillText's own maxWidth arg is a last-resort horizontal squeeze,
-      // not a substitute — by the time it kicks in the text is already illegible,
-      // so we keep reducing font size first for as long as that stays readable.
       let size = 30;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
@@ -106,105 +125,159 @@ export default function CertificateModal({ score = null, onClose }: { score?: Bo
       link.remove();
       setDownloaded(true);
     } catch {
-      setErr('ดาวน์โหลดใบประกาศไม่สำเร็จ ลองอีกครั้งนะ');
+      setErrKey('download');
     } finally {
       setDownloading(false);
     }
   }
 
-  const overlay: React.CSSProperties = {
-    position: 'fixed', inset: 0, zIndex: 300, background: 'rgba(20,10,40,.72)',
-    display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20,
-  };
-  const field: React.CSSProperties = {
-    padding: '14px 16px', border: '1.5px solid var(--line)', borderRadius: 12,
-    fontFamily: 'Sarabun', fontSize: 18, background: '#FFFDF6', width: '100%', textAlign: 'center',
-  };
-
-  // ── Certificate view (after the name is submitted) ──────────────────────────
   if (issued) {
     return (
-      <div style={overlay}>
-        <style>{`
-          #cert-print-area { background-image: url(${CERT_TEMPLATE}); }
-        `}</style>
+      <div className="modal-backdrop">
+        <style>{`#cert-print-area { background-image: url(${CERT_TEMPLATE}); }`}</style>
         <div style={{ width: 'min(760px, 96vw)', display: 'flex', flexDirection: 'column', gap: 16, alignItems: 'center' }}>
           <div
             id="cert-print-area"
             style={{
-              position: 'relative', width: '100%', aspectRatio: '1.414 / 1',
-              borderRadius: 14, overflow: 'hidden',
-              boxShadow: '0 18px 50px rgba(0,0,0,.4)',
-              backgroundSize: 'cover', backgroundPosition: 'center',
+              position: 'relative',
+              width: '100%',
+              aspectRatio: '1.414 / 1',
+              borderRadius: 'var(--r-md)',
+              border: '1px solid var(--border)',
+              overflow: 'hidden',
+              backgroundSize: 'cover',
+              backgroundPosition: 'center',
+              backgroundColor: '#FFFFFF',
             }}
           >
-            {/* Name goes on the "...is awarded to ______" blank */}
-            <div style={{ position: 'absolute', top: `${(NAME_Y / 1414) * 100}%`, left: `${(NAME_X / 2000) * 100}%`, width: `${(NAME_MAX_WIDTH / 2000) * 100}%`, transform: `translate(-50%, -50%) scaleX(${previewNameScale})`, textAlign: 'center', pointerEvents: 'none' }}>
-              <span style={{ fontFamily: 'Sarabun', fontWeight: 700, fontSize: 'clamp(8px,1vw,11px)', color: '#2b3350', whiteSpace: 'nowrap' }}>{issued}</span>
+            <div
+              style={{
+                position: 'absolute',
+                top: `${(NAME_Y / 1414) * 100}%`,
+                left: `${(NAME_X / 2000) * 100}%`,
+                width: `${(NAME_MAX_WIDTH / 2000) * 100}%`,
+                transform: `translate(-50%, -50%) scaleX(${previewNameScale})`,
+                textAlign: 'center',
+                pointerEvents: 'none',
+              }}
+            >
+              <span style={{ fontFamily: 'Sarabun, sans-serif', fontWeight: 700, fontSize: 'clamp(8px,1vw,11px)', color: '#2b3350', whiteSpace: 'nowrap' }}>
+                {issued}
+              </span>
             </div>
-            {/* Date goes on the "...was awarded on ______" blank */}
-            <div style={{ position: 'absolute', top: `${(DATE_Y / 1414) * 100}%`, left: `${(DATE_X / 2000) * 100}%`, width: `${(DATE_MAX_WIDTH / 2000) * 100}%`, transform: 'translate(-50%, -50%)', textAlign: 'center', pointerEvents: 'none' }}>
-              <span style={{ fontFamily: 'Sarabun', fontWeight: 600, fontSize: 'clamp(7px,1vw,11px)', color: '#5b6a86', whiteSpace: 'nowrap' }}>{issuedDate}</span>
+            <div
+              style={{
+                position: 'absolute',
+                top: `${(DATE_Y / 1414) * 100}%`,
+                left: `${(DATE_X / 2000) * 100}%`,
+                width: `${(DATE_MAX_WIDTH / 2000) * 100}%`,
+                transform: 'translate(-50%, -50%)',
+                textAlign: 'center',
+                pointerEvents: 'none',
+              }}
+            >
+              <span style={{ fontFamily: 'Sarabun, sans-serif', fontWeight: 600, fontSize: 'clamp(7px,1vw,11px)', color: '#5b6a86', whiteSpace: 'nowrap' }}>
+                {issuedDate}
+              </span>
             </div>
             {scoreText && (
-              <div style={{ position: 'absolute', bottom: '4%', left: '6%', fontFamily: 'Sarabun', fontWeight: 600, fontSize: 'clamp(9px,1.3vw,12px)', color: '#9aa3b8', pointerEvents: 'none' }}>
-                คะแนน {scoreText}
+              <div style={{ position: 'absolute', bottom: '4%', left: '6%', fontFamily: 'Sarabun, sans-serif', fontWeight: 600, fontSize: 'clamp(9px,1.3vw,12px)', color: '#9aa3b8', pointerEvents: 'none' }}>
+                {t.cert.scoreLabelOnCert} {scoreText}
               </div>
             )}
           </div>
 
           <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', justifyContent: 'center' }}>
-            <button className="btn3d blue" style={{ padding: '12px 22px', fontSize: 16, opacity: downloading ? 0.6 : 1 }} disabled={downloading} onClick={downloadJpeg}>📥 {downloading ? 'กำลังสร้างไฟล์...' : 'ดาวน์โหลดใบประกาศ JPEG'}</button>
-            <button className="btn-ghost3d" style={{ padding: '12px 22px', fontSize: 16, opacity: downloaded ? 1 : 0.45 }} disabled={!downloaded} onClick={onClose}>{downloaded ? 'เสร็จแล้ว' : 'ดาวน์โหลดก่อนจึงออกได้'}</button>
+            <button
+              type="button"
+              className="btn-primary"
+              disabled={downloading}
+              onClick={downloadJpeg}
+            >
+              {downloading ? t.cert.downloadingBtn : t.cert.downloadBtn}
+            </button>
+            <button
+              type="button"
+              className="btn-secondary"
+              disabled={!downloaded}
+              onClick={onClose}
+            >
+              {downloaded ? t.cert.doneBtn : t.cert.downloadFirstBtn}
+            </button>
           </div>
-          {err && <div style={{ color: '#C23B2A', fontFamily: 'Sarabun', fontSize: 14 }}>{err}</div>}
+          {errText && <div style={{ color: 'var(--danger)', fontSize: 14 }}>{errText}</div>}
         </div>
       </div>
     );
   }
 
-  // ── Name entry (before submitting) ─────────────────────────────────────────
   return (
-    <div style={overlay}>
-      <div style={{ width: 'min(440px, 96vw)', background: '#fff', border: '2px solid var(--line)', borderBottomWidth: 6, borderRadius: 22, padding: 28, textAlign: 'center' }}>
-        <div style={{ fontSize: 54 }}>🏆</div>
-        <h2 style={{ fontFamily: 'Mitr', fontWeight: 700, fontSize: 24, margin: '8px 0 4px' }}>เก่งมาก! ผ่านด่านสุดท้ายแล้ว</h2>
-        <p style={{ fontFamily: 'Sarabun', fontSize: 15, color: 'var(--muted2)', marginBottom: 18 }}>พิมพ์ชื่อของหนูเพื่อรับใบประกาศนียบัตร</p>
+    <div className="modal-backdrop">
+      <div className="modal-panel">
+        <h2 className="section-h2" style={{ marginBottom: 6 }}>{t.cert.passedHeading}</h2>
+        <p className="muted" style={{ fontSize: 14.5, marginBottom: 16 }}>{t.cert.passedSub}</p>
+
         {scoreText && (
-          <div style={{ fontFamily: 'Mitr', fontWeight: 700, fontSize: 18, color: 'var(--green-d)', marginBottom: 14 }}>คะแนนของหนู: {scoreText}</div>
+          <div className="surface-tonal" style={{ padding: '10px 14px', marginBottom: 16, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <span className="muted" style={{ fontSize: 13.5 }}>{t.cert.yourScore}</span>
+            <strong className="mono" style={{ fontSize: 15, color: 'var(--accent)' }}>{scoreText}</strong>
+          </div>
         )}
-        <div style={{ fontFamily: 'Sarabun', fontSize: 14, fontWeight: 600, color: 'var(--muted2)', marginBottom: 8, textAlign: 'left' }}>ระดับชั้นของหนู</div>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8, marginBottom: 16 }}>
-          {GRADE_LEVELS.map((g) => (
-            <button
-              key={g}
-              type="button"
-              disabled={busy}
-              onClick={() => setGradeLevel(g)}
-              style={{
-                padding: '10px 6px', borderRadius: 12, fontFamily: 'Mitr', fontWeight: 700, fontSize: 15,
-                cursor: busy ? 'not-allowed' : 'pointer', opacity: busy ? 0.6 : 1,
-                border: gradeLevel === g ? '2px solid var(--blue, #2E6FE0)' : '1.5px solid var(--line)',
-                background: gradeLevel === g ? 'var(--blue-light, #E5EEFF)' : '#FFFDF6',
-                color: gradeLevel === g ? 'var(--blue-d, #1E4FB0)' : 'var(--text, #2b3350)',
-              }}
-            >
-              {g}
-            </button>
-          ))}
+
+        <div style={{ fontSize: 13, fontWeight: 500, color: 'var(--ink-secondary)', marginBottom: 8 }}>
+          {t.cert.gradeLabel}
         </div>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8, marginBottom: 16 }}>
+          {GRADE_LEVELS.map((g) => {
+            const active = gradeLevel === g;
+            return (
+              <button
+                key={g}
+                type="button"
+                disabled={busy}
+                onClick={() => setGradeLevel(g)}
+                aria-pressed={active}
+                style={{
+                  padding: '8px 6px',
+                  borderRadius: 'var(--r-sm)',
+                  fontSize: 13,
+                  fontWeight: active ? 600 : 500,
+                  cursor: busy ? 'not-allowed' : 'pointer',
+                  border: active ? '1.5px solid var(--ink)' : '1px solid var(--border-strong)',
+                  backgroundColor: active ? 'var(--surface-subtle)' : 'var(--surface)',
+                  color: 'var(--ink)',
+                }}
+              >
+                {formatGradeLevel(g, lang)}
+              </button>
+            );
+          })}
+        </div>
+
         <input
-          style={{ ...field, opacity: busy ? 0.6 : 1 }}
-          placeholder="ชื่อ - นามสกุล"
+          className="input-field"
+          placeholder={t.cert.namePlaceholder}
           value={name}
           autoFocus
           disabled={busy}
           onChange={(e) => setName(e.target.value)}
           onKeyDown={(e) => e.key === 'Enter' && submit()}
         />
-        {err && <div style={{ color: '#C23B2A', fontFamily: 'Sarabun', fontSize: 14, marginTop: 10 }}>{err}</div>}
-        <button className="btn3d blue" style={{ width: '100%', marginTop: 16, opacity: busy || !gradeLevel ? 0.6 : 1 }} disabled={busy} onClick={submit}>
-          {busy ? '...' : 'รับใบประกาศนียบัตร'}
+
+        {errText && (
+          <div role="alert" style={{ color: 'var(--danger)', fontSize: 13.5, marginTop: 10 }}>
+            {errText}
+          </div>
+        )}
+
+        <button
+          type="button"
+          className="btn-primary"
+          style={{ width: '100%', marginTop: 16, padding: '12px 18px' }}
+          disabled={busy || !gradeLevel}
+          onClick={submit}
+        >
+          {busy ? '...' : t.cert.issueBtn}
         </button>
       </div>
     </div>

@@ -4,7 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ใช้ AI อย่างรับผิดชอบ</title>
-<link href="https://fonts.googleapis.com/css2?family=Mitr:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link href="_lib/theme-base.css" rel="stylesheet">
 <style>
 :root{
@@ -144,6 +143,11 @@ h1,h2,h3,h4{font-family:'Mitr',sans-serif;margin:0;}
 .tabchip.on{background:var(--primary);border-color:var(--primary);color:#fff;}
 .tabtext{width:100%;margin-top:10px;background:var(--primary-light);border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.7;color:var(--text);text-align:left;min-height:64px;}
 </style>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" href="_lib/dlf-editorial.js" as="script">
+<!-- New look loads before first paint -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat+Brush&amp;family=Gochi+Hand&amp;family=JetBrains+Mono:wght@500;700&amp;family=Mali:wght@400;500;600;700&amp;family=Nunito:wght@400;700;800&amp;family=Permanent+Marker&amp;family=Special+Elite&amp;display=swap" data-dlf-fonts="1">
+<link rel="stylesheet" href="_lib/editorial-override.css" data-dlf-editorial="1">
 </head>
 <body>
 
@@ -297,6 +301,7 @@ function renderRound(){
 
 // one place that records the result of a round and shows its feedback (each sentence in its own element,
 // so each has its own recording)
+function okWhy(r){ if (r.why) return r.why; var o = (typeof curOpts !== 'undefined' ? curOpts : []).find(function(x){ return x.ok; }); return o && o.why; }
 function endRound(ok, wrongExtraHtml){
   const r = ROUNDS[rIdx];
   answered = true;
@@ -306,8 +311,8 @@ function endRound(ok, wrongExtraHtml){
   }
   $('explainBox').className = 'explainbox show ' + (ok ? 'correct' : 'wrong');
   $('explainBox').innerHTML = ok
-    ? '<b>✅ ถูกต้อง!</b><div>' + esc(r.why) + '</div>'
-    : '<b>❌ ยังไม่ใช่</b>' + (wrongExtraHtml || '') + '<div>' + esc(r.why) + '</div>';
+    ? '<b>✅ ถูกต้อง!</b>' + (okWhy(r) ? '<div>' + esc(okWhy(r)) + '</div>' : '')
+    : '<b>❌ ยังไม่ใช่</b>' + (wrongExtraHtml || '') + (r.why ? '<div>' + esc(r.why) + '</div>' : '');
   $('nextBtn').style.display = 'block';
   if (ok && window.dlf) dlf.cheer('เก่งมาก!');
 }

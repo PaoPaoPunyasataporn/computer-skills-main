@@ -4,7 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Safety Shield - ศูนย์เรียนรู้ภัยไซเบอร์</title>
-<link href="https://fonts.googleapis.com/css2?family=Mitr:wght@300;400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;}
 :root{
@@ -195,6 +194,11 @@ button:disabled .opt-spk{opacity:.4;}
 .btn-danger{background:linear-gradient(135deg,color-mix(in srgb,var(--danger) 80%,white),var(--danger))!important;box-shadow:0 5px 0 color-mix(in srgb,var(--danger) 70%,black)!important;}
 .btn-prime:active,.btn-action:active,.btn-safe:active,.btn-danger:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.25)!important;}
 </style>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" href="_lib/dlf-editorial.js" as="script">
+<!-- New look loads before first paint -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat+Brush&amp;family=Gochi+Hand&amp;family=JetBrains+Mono:wght@500;700&amp;family=Mali:wght@400;500;600;700&amp;family=Nunito:wght@400;700;800&amp;family=Permanent+Marker&amp;family=Special+Elite&amp;display=swap" data-dlf-fonts="1">
+<link rel="stylesheet" href="_lib/editorial-override.css" data-dlf-editorial="1">
 </head>
 <body>
 
@@ -213,7 +217,7 @@ button:disabled .opt-spk{opacity:.4;}
     </style>
     <div class="goal-box">
       <span class="goal-chip">🎯</span>
-      <div class="goal-text"><b>สิ่งที่จะทำได้:</b> แยกแยะข่าวปลอมและกลโกงออนไลน์ ปกป้องรหัสผ่าน OTP และข้อมูลส่วนตัว และตรวจสอบก่อนแชร์เสมอ<br><b>You'll be able to:</b> spot fake news and online scams, protect your passwords, OTPs and personal data, and verify before sharing.</div>
+      <div class="goal-text"><b>สิ่งที่จะทำได้:</b> แยกแยะข่าวปลอมและกลโกงออนไลน์ ปกป้องรหัสผ่าน OTP และข้อมูลส่วนตัว และตรวจสอบก่อนแชร์เสมอ</div>
     </div>
     <button class="btn-prime" onclick="showLearnPhase()">เข้าสู่บทเรียนก่อนเริ่มทดสอบ →</button>
   </div>
@@ -686,6 +690,5 @@ function restartGame() {
 <script src="_lib/dlf-unit-engine.js"></script>
 <!-- ════════════ END DL-FUN ════════════ -->
 
-<div style="position:fixed;bottom:6px;left:0;right:0;text-align:center;font-family:sans-serif;font-size:11px;color:rgba(139,148,158,0.6);pointer-events:none;z-index:9999;">© 2026 Pongpipat (PaoPao) Punyasataporn</div>
 </body>
 </html>

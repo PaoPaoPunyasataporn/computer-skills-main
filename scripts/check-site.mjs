@@ -1,6 +1,6 @@
 // One-command health check: node scripts/check-site.mjs  (npm run check)
 // - every lesson file listed in lib/content.ts exists
-// - every lesson has teacher-guide notes
+// - every lesson has an English dictionary
 // - lesson audio and app audio are fully recorded (0 missing)
 // - TypeScript compiles
 import { readFileSync, existsSync } from 'node:fs';
@@ -18,9 +18,9 @@ console.log('Lessons');
 const missingFiles = files.filter((f) => !existsSync('public' + f));
 missingFiles.length ? missingFiles.forEach((f) => fail('missing file ' + f)) : ok(files.length + ' lesson files exist');
 
-const guide = readFileSync('lib/teacher-guide.ts', 'utf8');
-const noNotes = codes.filter((c) => !guide.includes(`'${c}'`));
-noNotes.length ? noNotes.forEach((c) => fail('no teacher-guide notes for ' + c)) : ok('teacher guide covers every lesson');
+const noI18n = files.filter((f) => !existsSync('public/games/_lib/i18n/' + f.split('/').pop().replace('.html', '.json')));
+noI18n.length ? noI18n.forEach((f) => fail('no English dictionary for ' + f)) : ok('every lesson has an English dictionary');
+codes.length === files.length ? ok(codes.length + ' lesson codes') : fail('lesson codes and files differ');
 
 function run(label, cmd, args, test) {
   console.log(label);

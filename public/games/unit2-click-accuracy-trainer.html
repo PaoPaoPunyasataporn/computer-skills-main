@@ -179,6 +179,11 @@ h1{font-family:'Mitr',sans-serif;}
 .md-btn-primary{background:var(--primary);color:#fff;}
 .md-btn-ghost{background:rgba(255,255,255,.16);color:#fff;}
 </style>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" href="_lib/dlf-editorial.js" as="script">
+<!-- New look loads before first paint -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat+Brush&amp;family=Gochi+Hand&amp;family=JetBrains+Mono:wght@500;700&amp;family=Mali:wght@400;500;600;700&amp;family=Nunito:wght@400;700;800&amp;family=Permanent+Marker&amp;family=Special+Elite&amp;display=swap" data-dlf-fonts="1">
+<link rel="stylesheet" href="_lib/editorial-override.css" data-dlf-editorial="1">
 </head>
 <body>
 
@@ -205,7 +210,7 @@ h1{font-family:'Mitr',sans-serif;}
 </style>
 <div class="goal-box">
   <span class="goal-chip">🎯</span>
-  <div class="goal-text"><b>สิ่งที่จะทำได้:</b> ใช้เมาส์เลือก เปิด ย้าย เปลี่ยนชื่อ และลบไฟล์/โฟลเดอร์ รวมถึงทิ้งไฟล์ที่ไม่ปลอดภัยลงถังรีไซเคิล<br><b>You'll be able to:</b> use the mouse to select, open, move, rename and delete files and folders — including removing unsafe files.</div>
+  <div class="goal-text"><b>สิ่งที่จะทำได้:</b> ใช้เมาส์เลือก เปิด ย้าย เปลี่ยนชื่อ และลบไฟล์/โฟลเดอร์ รวมถึงทิ้งไฟล์ที่ไม่ปลอดภัยลงถังรีไซเคิล</div>
 </div>
 
 <div class="controls">
@@ -326,8 +331,10 @@ const COLORS = [
 ];
 let colorIdx = 0;
 
-function setMode(mode, btn) {
-  if (started && !finished) return; // Prevent toggling mid-game
+function setMode(mode, btn, fromReset) {
+  if (started && !finished && !fromReset) return; // Prevent toggling mid-game
+  if (!btn) btn = document.querySelector(`.ctrl-btn[onclick*="'${mode}'"]`);
+  if (!btn) return;
   gameMode = mode;
   btn.parentElement.querySelectorAll('.ctrl-btn').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
@@ -339,8 +346,8 @@ function setMode(mode, btn) {
   else if(mode === 'right') { icon.textContent = '↪️'; title.textContent = 'ฝึกทักษะคลิกขวา'; sub.textContent = 'ใช้ปุ่มคลิกขวา (Right Click) บนวัตถุที่เกิดขึ้น'; }
   else if(mode === 'double') { icon.textContent = '⚡'; title.textContent = 'ฝึกดับเบิ้ลคลิก'; sub.textContent = 'ดับเบิ้ลคลิก (Double Click) รัวๆ สองครั้งเพื่อทำลายวัตถุ'; }
   else if(mode === 'drag') { icon.textContent = '✊'; title.textContent = 'ฝึกการลากและวาง'; sub.textContent = 'กดค้างแล้วลากวงกลมไปใส่ในเป้าหมายขอบประสีฟ้า!'; }
-  
-  resetGame();
+
+  if (!fromReset) resetGame();   // resetGame() refreshes the labels via setMode(..., true) -- must not loop back
 }
 
 function setDuration(d, btn){
@@ -426,7 +433,8 @@ function spawnTarget(){
     
     let dzX = pad + Math.random() * (aw - size - pad*2);
     let dzY = pad + Math.random() * (ah - size - pad*2 - 40);
-    while (Math.abs(dzX - x) < size && Math.abs(dzY - y) < size) {
+    let dzTries = 0;
+    while (Math.abs(dzX - x) < size && Math.abs(dzY - y) < size && dzTries++ < 50) {
        dzX = pad + Math.random() * (aw - size - pad*2);
        dzY = pad + Math.random() * (ah - size - pad*2 - 40);
     }
@@ -669,7 +677,7 @@ function resetGame(){
   overlay.style.display='flex';
   
   // Refresh overlay labels back to original layout context matched to current selection
-  setMode(gameMode, document.querySelector(`.ctrl-btn[onclick*="'${gameMode}'"]`));
+  setMode(gameMode, document.querySelector(`.ctrl-btn[onclick*="'${gameMode}'"]`), true);
 }
 </script>
 
@@ -914,6 +922,5 @@ document.addEventListener('keydown',function(e){
 <script src="_lib/dlf-unit-engine.js"></script>
 <!-- ════════════ END DL-FUN ════════════ -->
 
-<div style="position:fixed;bottom:6px;left:0;right:0;text-align:center;font-family:sans-serif;font-size:11px;color:rgba(139,148,158,0.6);pointer-events:none;z-index:9999;">© 2026 Pongpipat (PaoPao) Punyasataporn</div>
 </body>
 </html>

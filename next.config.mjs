@@ -19,12 +19,18 @@ const gameFrameHeaders = [
   { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
 ];
 
+const cache = (value) => [{ key: 'Cache-Control', value }];
+
 const nextConfig = {
   reactStrictMode: true,
   async headers() {
     return [
       { source: '/:path*', headers: securityHeaders },
       { source: '/games/:path*', headers: gameFrameHeaders },
+      // Let browsers reuse lesson files instead of re-asking on every open.
+      { source: '/games/_lib/:path*', headers: cache('public, max-age=300, stale-while-revalidate=86400') },
+      { source: '/games/img/:path*', headers: cache('public, max-age=86400, stale-while-revalidate=604800') },
+      { source: '/games/audio/:path*', headers: cache('public, max-age=2592000') },
     ];
   },
 };

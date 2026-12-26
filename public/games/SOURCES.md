@@ -30,7 +30,7 @@ each entry.
   `AI_CURRICULUM.md` for the link). Re-confirmed this session as still the right shape. Its
   train-your-own-classifier bias lesson (apples/tomatoes, a face-recognition demo trained mostly
   on blonde hair) inspired the "flawed dataset → biased predictions" hands-on beat in
-  `ai02-model-trainer.html` and `ai03-bias-detective.html`.
+  `ai02-model-trainer.html` (which now includes the former bias detective rounds).
 
 - **Elements of AI** (University of Helsinki / MinnaLearn), free public course.
   https://www.elementsofai.com/ — Used as a second reference point for what a plain-language,

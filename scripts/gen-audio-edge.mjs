@@ -90,7 +90,12 @@ async function synth(text) {
 
   fs.mkdirSync(CACHE, { recursive: true });
   const tmp = path.join(os.tmpdir(), 'edge-tts-' + id + '-' + process.pid + '.mp3');
-  const r = spawnSync(PYTHON, ['-m', 'edge_tts', '-t', text, '-v', VOICE, '--write-media', tmp], { encoding: 'utf8' });
+  let r;
+  for (let attempt = 1; attempt <= 6; attempt++) {   // the Edge service throttles bursts; back off and retry
+    r = spawnSync(PYTHON, ['-m', 'edge_tts', '-t', text, '-v', VOICE, '--write-media', tmp], { encoding: 'utf8' });
+    if (r.status === 0 && fs.existsSync(tmp) && fs.statSync(tmp).size > 300) break;
+    spawnSync(PYTHON, ['-c', 'import time; time.sleep(' + attempt * 3 + ')']);
+  }
   if (r.status !== 0 || !fs.existsSync(tmp)) {
     throw new Error('edge-tts failed: ' + (r.stderr || r.error || 'unknown error').toString().slice(0, 200));
   }

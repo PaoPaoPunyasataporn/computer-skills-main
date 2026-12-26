@@ -1,0 +1,886 @@
+/* Shared look for all 20 embedded lessons — mirrors the main site's scrapbook design (app/globals.css):
+   cream paper, charcoal marker outlines with flat offset shadows, wobbly hand-drawn corners,
+   Permanent Marker titles, Caveat Brush labels and buttons, highlighter-swiped step labels,
+   typewritten tags. Games keep their own layout; this file only unifies the surface.
+
+   Everything sits in one cascade layer. For !important declarations a layer beats unlayered CSS,
+   whatever its specificity or order, so the games' own `!important` rules can't leak through.
+   (Simulated real-app screens such as the fake Gmail / Google sign-in use their own classes and
+   keep their look on purpose — they teach what the real thing looks like.) */
+
+@layer ed {
+
+:root {
+  /* Site tokens */
+  --s-display: 'Permanent Marker', 'Mali', 'Marker Felt', cursive;
+  --s-brush: 'Caveat Brush', 'Mali', 'Marker Felt', cursive;
+  --s-hand: 'Gochi Hand', 'Mali', cursive;
+  --s-type: 'Special Elite', 'Mali', 'Courier New', monospace;
+  --s-sans: 'Nunito', 'Mali', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --s-wobble: 255px 18px 225px 18px / 18px 225px 18px 255px;
+  --s-wobble-2: 18px 225px 18px 255px / 255px 18px 225px 18px;
+  --s-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --s-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --s-hl-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 50' preserveAspectRatio='none'%3E%3Cpath d='M9 7 Q122 2 239 5 L231 44 Q118 49 1 45 Z' fill-opacity='0.92'/%3E%3Cpath d='M4 13 Q118 8 235 11 L228 47 Q115 43 2 48 Z' fill-opacity='0.55'/%3E%3C/svg%3E");
+  --s-tape: polygon(0 8%, 6% 0, 12% 10%, 18% 0, 82% 0, 88% 10%, 94% 0, 100% 8%, 100% 92%, 94% 100%, 88% 90%, 82% 100%, 18% 100%, 12% 90%, 6% 100%, 0 92%);
+
+  /* The games' own variables, remapped onto the site palette (cream #F0EDE4, paper #FBF9F3,
+     ink #252525, gold #FFC12E, sky #38B5ED, lime #A5C94B, orange #F28C28). Anything a game colours
+     text with (primary, *-dark, amber) becomes ink so it stays readable; fills become soft tints. */
+  --bg: #F0EDE4 !important;
+  --paper: #F0EDE4 !important;
+  --panel: #FBF9F3 !important;
+  --card: #FBF9F3 !important;
+  --panel2: #FFEDBD !important;
+  --cream: #FFEDBD !important;
+  --cream2: #E6E1D3 !important;
+  --border: #252525 !important;
+  --line: #252525 !important;
+  --line-d: #252525 !important;
+  --ink: #252525 !important;
+  --text: #252525 !important;
+  --muted: #3A3835 !important;
+  --text2: #3A3835 !important;
+  --muted2: #5E5A52 !important;
+  --text3: #5E5A52 !important;
+  --primary: #252525 !important;
+  --primary-dark: #252525 !important;
+  --primary-light: #FFEDBD !important;
+  --green: #A5C94B !important;
+  --green-l: #A5C94B !important;
+  --green-d: #252525 !important;
+  --green-light: #E2EDC1 !important;
+  --green-soft: #E2EDC1 !important;
+  --blue: #38B5ED !important;
+  --blue-l: #38B5ED !important;
+  --blue-d: #252525 !important;
+  --teal: #A5C94B !important;
+  --purple: #38B5ED !important;
+  --purple-d: #252525 !important;
+  --orange: #F28C28 !important;
+  --orange-d: #252525 !important;
+  --yellow: #FFC12E !important;
+  --gold: #FFC12E !important;
+  --amber: #252525 !important;
+  --amber-light: #FFEDBD !important;
+  --red: #C8401F !important;
+  --red-light: #FBDDBC !important;
+  --radius: 14px !important;
+  --shadow: none !important;
+}
+
+html, body {
+  background: #F0EDE4 !important;
+  color: #252525 !important;
+  font-family: var(--s-sans) !important;
+  -webkit-font-smoothing: antialiased;
+}
+
+button, input, textarea, select {
+  font-family: var(--s-sans) !important;
+}
+
+:focus-visible {
+  outline: 3px solid #38B5ED !important;
+  outline-offset: 3px !important;
+}
+
+/* ── Titles: big ones in marker with the lime offset, card titles in brush ── */
+h1, .title, .intro-title, .res-title, .boss-title, .screen-title, .result-title, .done-title,
+.dlf-cong-title {
+  font-family: var(--s-display) !important;
+  font-weight: 400 !important;
+  letter-spacing: 0.01em !important;
+  line-height: 1.2 !important;
+  color: #252525 !important;
+  text-shadow: 0.055em 0.06em 0 #A5C94B !important;
+}
+
+h2, h3, h4, h5,
+.panel-title, .part-name, .round-title, .part-title, .case-title, .tr-title, .mode-title,
+.stage-title, .ct, .step-title, .mc-title {
+  font-family: var(--s-brush) !important;
+  font-weight: 400 !important;
+  font-size-adjust: 0.5;
+  letter-spacing: 0.01em !important;
+  line-height: 1.25 !important;
+  color: #252525 !important;
+  text-shadow: none !important;
+}
+
+/* Every element takes the site's body font unless a rule below gives it brush/marker lettering.
+   Zero specificity (:where), so any class rule in this layer still wins; URL displays and code
+   keep their monospace. */
+:where(body *:not(code, kbd, pre, samp, svg, svg *, [class*="url"], .mono)) {
+  font-family: inherit !important;
+}
+
+/* Short labels and titles some lessons set in their own display font */
+.lr-title, .start-text, .boss-name, .ch-title, .sc-title, .cat-name, .phase-tag {
+  font-family: var(--s-brush) !important;
+  font-weight: 400 !important;
+  font-size-adjust: 0.5;
+  color: #252525 !important;
+}
+
+/* ── Cards: paper, marker outline, wobbly corners, flat offset shadow ── */
+.card, .card3d, .part-card, .mode-card, .fun-fact-card,
+.q-card, .quiz-card, .step-card, .case-card, .result-card, .results-card,
+.summary-card, .judge-card, .comparecard, .datacard,
+.minicard, .testcard, .info-card, .explain-card, .box,
+.panel, .scene-card, .mail-card, .email-card, .chat-card,
+.story-card, .lesson-card, .complete-card, .wrap-card, .mission-card, .devpanel, .challenge, .hud,
+.stage:has(.monster-wrap), .intro-wrap, .teach-wrap, .results-wrap, .refl-wrap, .panel-box {
+  position: relative;
+  background: #FBF9F3 !important;
+  background-image: none !important;
+  border: 2.5px solid #252525 !important;
+  border-radius: var(--s-wobble) !important;
+  box-shadow: 5px 6px 0 #252525 !important;
+}
+
+/* A card inside another card is drawn flat: outline only, no second shadow, so pages don't stack boxes */
+:is(.card, .part-card, .q-card, .quiz-card, .step-card, .case-card, .info-card, .explain-card, .box,
+    .panel, .story-card, .lesson-card, .mission-card, .intro-wrap, .teach-wrap, .results-wrap, .refl-wrap,
+    .panel-box, .devpanel, .challenge)
+  :is(.card, .part-card, .q-card, .quiz-card, .step-card, .case-card, .info-card, .explain-card, .box,
+      .panel, .story-card, .lesson-card, .mission-card, .panel-box, .devpanel, .challenge) {
+  box-shadow: none !important;
+  border-width: 2px !important;
+  border-radius: var(--s-wobble-2) !important;
+}
+
+/* The opening and closing cards get a strip of masking tape, like the site's lesson cards */
+.intro-wrap::before, .results-wrap::before {
+  content: '' !important;
+  position: absolute !important;
+  top: -14px !important;
+  left: 50% !important;
+  width: 92px !important;
+  height: 28px !important;
+  translate: -50% 0;
+  rotate: -3deg;
+  background: #FFC12E !important;
+  opacity: 0.9;
+  clip-path: var(--s-tape);
+  pointer-events: none;
+}
+
+/* A wrapper that only holds another card must not draw a second box around it */
+:is(.panel, .box, .card):has(> :is(.intro-wrap, .teach-wrap, .results-wrap, .refl-wrap, .card, .mission-card, .devpanel)) {
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+
+/* Clickable cards lift like the site's lesson cards */
+.mode-card, .card3d {
+  cursor: pointer;
+  transition: translate 300ms var(--s-bounce), box-shadow 200ms var(--s-ease) !important;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .mode-card:hover, .card3d:hover {
+    transform: none !important;
+    translate: 0 -4px;
+    box-shadow: 7px 9px 0 #252525 !important;
+  }
+}
+
+.mode-card:active, .card3d:active {
+  transform: none !important;
+  translate: 3px 4px;
+  box-shadow: 2px 2px 0 #252525 !important;
+  transition-duration: 110ms !important;
+}
+
+/* ── Inner boxes (inside a card): tinted paper, no outline, so cards don't nest boxes ── */
+.explainbox, .ctxbox, .cbox, .iu, .ccard-box,
+.instruction-box, .hand-box, .stat-box {
+  background: #E6E1D3 !important;
+  background-image: none !important;
+  border: none !important;
+  border-radius: var(--s-wobble-2) !important;
+  box-shadow: none !important;
+}
+
+.learn-tip, .taskcard, .tip, .hint, .hint-box {
+  background: #FFEDBD !important;
+  background-image: none !important;
+  border: none !important;
+  border-radius: var(--s-wobble-2) !important;
+  box-shadow: none !important;
+  color: #252525 !important;
+}
+
+/* The score strip sits on the page, not in a box */
+.score-row {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+.score-val, .stat-val, .hud-val, .sv {
+  font-family: var(--s-display) !important;
+  font-weight: 400 !important;
+  color: #252525 !important;
+}
+
+/* ── Try-it-for-real note (AI lessons) ── */
+.tr-card {
+  position: relative !important;
+  background: #FFEDBD !important;
+  border: 2.5px solid #252525 !important;
+  border-radius: var(--s-wobble-2) !important;
+  padding: 20px !important;
+  box-shadow: 4px 5px 0 #252525 !important;
+}
+
+.tr-card::before {
+  content: none !important;
+}
+
+.tr-prompt {
+  background: #FBF9F3 !important;
+  border: 2px solid #252525 !important;
+  border-radius: 6px !important;
+  color: #252525 !important;
+}
+
+/* ── Buttons: the site's wonky marker boxes (gold primary, paper secondary) that squish ── */
+.btn, .btn-primary, .btn.primary, .start-btn, .next-btn, .check-btn,
+.submit-btn, .go-btn, .cta-btn, .btn-next, .btn-start, .btn-restart,
+.btn-check, .btn-submit, .btn3d, .dlf-cong-btn, .tr-link,
+.btn-prime, .btn-action, .btn-big, .act-btn, .md-launch,
+.btn-ghost, .btn-secondary, .btn.ghost, .back-btn, .btn-back, .btn.secondary, .tr-copy,
+.opt-btn, .ans-btn, .choice, .choiceopt, .mcopt, .matchbtn, .optbtn,
+.basketbtn, .care-btn, .cc-btn, .id-option, .toggle-opt, .opt,
+.btn-safe, .btn-danger {
+  background-image: none !important;
+  color: #252525 !important;
+  border: 2.5px solid #252525 !important;
+  border-radius: var(--s-wobble) !important;
+  box-shadow: 4px 5px 0 #252525 !important;
+  text-shadow: none !important;
+  filter: none !important;
+  transition:
+    translate 140ms var(--s-ease),
+    box-shadow 140ms var(--s-ease),
+    rotate 300ms var(--s-bounce),
+    background-color 180ms ease !important;
+}
+
+/* Primary actions: gold, brush lettering */
+.btn, .btn-primary, .btn.primary, .start-btn, .next-btn, .check-btn,
+.submit-btn, .go-btn, .cta-btn, .btn-next, .btn-start, .btn-restart,
+.btn-check, .btn-submit, .btn3d, .dlf-cong-btn, .tr-link,
+.btn-prime, .btn-action, .btn-big, .act-btn, .md-launch {
+  background: #FFC12E !important;
+  font-family: var(--s-brush) !important;
+  font-weight: 400 !important;
+  font-size-adjust: 0.5;
+  letter-spacing: 0.01em !important;
+}
+
+/* Secondary actions and answer choices: paper; answers keep the readable body font */
+.btn-ghost, .btn-secondary, .btn.ghost, .back-btn, .btn-back, .btn.secondary, .tr-copy, .act-btn.ghost,
+.opt-btn, .ans-btn, .choice, .choiceopt, .mcopt, .matchbtn, .optbtn,
+.basketbtn, .care-btn, .cc-btn, .id-option, .toggle-opt, .opt {
+  background: #FBF9F3 !important;
+}
+
+/* The next step a lesson is pointing at (it used to pulse a green glow) */
+.act-btn.reveal {
+  outline: 3px dashed #38B5ED !important;
+  outline-offset: 5px !important;
+}
+
+/* Safe / dangerous answer buttons keep their meaning */
+.btn-safe {
+  background: #A5C94B !important;
+  font-family: var(--s-brush) !important;
+  font-size-adjust: 0.5;
+}
+
+.btn-danger {
+  background: #F28C28 !important;
+  font-family: var(--s-brush) !important;
+  font-size-adjust: 0.5;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  :is(.btn, .btn-primary, .start-btn, .next-btn, .check-btn, .submit-btn, .go-btn, .cta-btn, .btn-next,
+      .btn-start, .btn-restart, .btn-check, .btn-submit, .btn3d, .dlf-cong-btn, .tr-link, .btn-prime,
+      .btn-action, .btn-big, .act-btn, .md-launch, .btn-ghost, .btn-secondary, .back-btn, .btn-back,
+      .tr-copy, .opt-btn, .ans-btn, .choice, .choiceopt, .mcopt, .matchbtn, .optbtn, .basketbtn,
+      .care-btn, .cc-btn, .id-option, .toggle-opt, .opt, .btn-safe, .btn-danger):hover:not(:disabled) {
+    transform: none !important;
+    translate: -2px -2px;
+    rotate: -1deg;
+    box-shadow: 6px 7px 0 #252525 !important;
+  }
+
+  :is(.btn, .btn-primary, .start-btn, .next-btn, .check-btn, .submit-btn, .go-btn, .cta-btn, .btn-next,
+      .btn-start, .btn-restart, .btn-check, .btn-submit, .btn3d, .dlf-cong-btn, .tr-link, .btn-prime,
+      .btn-action, .btn-big, .act-btn, .md-launch):not(.ghost):hover:not(:disabled) {
+    background: #FFCB52 !important;
+  }
+
+  :is(.btn-ghost, .btn-secondary, .btn.ghost, .act-btn.ghost, .back-btn, .btn-back, .tr-copy, .opt-btn,
+      .ans-btn, .choice, .choiceopt, .mcopt, .matchbtn, .optbtn, .basketbtn, .care-btn, .cc-btn,
+      .id-option, .toggle-opt, .opt):hover:not(:disabled) {
+    background: #FFEDBD !important;
+  }
+}
+
+:is(.btn, .btn-primary, .start-btn, .next-btn, .check-btn, .submit-btn, .go-btn, .cta-btn, .btn-next,
+    .btn-start, .btn-restart, .btn-check, .btn-submit, .btn3d, .dlf-cong-btn, .tr-link, .btn-prime,
+    .btn-action, .btn-big, .act-btn, .md-launch, .btn-ghost, .btn-secondary, .back-btn, .btn-back,
+    .tr-copy, .opt-btn, .ans-btn, .choice, .choiceopt, .mcopt, .matchbtn, .optbtn, .basketbtn,
+    .care-btn, .cc-btn, .id-option, .toggle-opt, .opt, .btn-safe, .btn-danger):active:not(:disabled) {
+  transform: none !important;
+  translate: 3px 4px;
+  rotate: 0deg;
+  box-shadow: 1px 1px 0 #252525 !important;
+}
+
+:is(.btn, .btn-primary, .next-btn, .check-btn, .submit-btn, .act-btn, .opt, .optbtn, .choice, .mcopt,
+    .ans-btn):disabled {
+  cursor: not-allowed;
+  opacity: 0.5 !important;
+  box-shadow: 2px 2px 0 #252525 !important;
+}
+
+/* Learning goal: a small note */
+.goal-box {
+  background: #FBF9F3 !important;
+  border: 2px solid #252525 !important;
+  border-radius: var(--s-wobble-2) !important;
+  box-shadow: 3px 4px 0 #252525 !important;
+}
+
+.goal-text, .goal-text b {
+  color: #252525 !important;
+}
+
+/* ── Functional answer states (after the button rules so they win) ── */
+.selected, .sel, .is-selected, .toggle-opt.on, .tab.active, .tab.on {
+  border-color: #252525 !important;
+  background: #CDEBFA !important;
+  color: #252525 !important;
+}
+
+.correct, .ok, .right, .is-correct, .opt.correct, .choice.correct, .mcopt.correct, .ans-btn.correct, .optbtn.correct {
+  background: #A5C94B !important;
+  border-color: #252525 !important;
+  color: #252525 !important;
+}
+
+.wrong, .bad, .err, .is-wrong, .opt.wrong, .choice.wrong, .mcopt.wrong, .ans-btn.wrong, .optbtn.wrong {
+  background: #FBDDBC !important;
+  border-color: #252525 !important;
+  color: #252525 !important;
+}
+
+/* Good / bad examples side by side, and explanation boxes after an answer: tints, ink text */
+.cbox.good, .explainbox.correct, .dropzone.correct {
+  background: #E2EDC1 !important;
+  color: #252525 !important;
+}
+
+.cbox.bad, .explainbox.wrong, .dropzone.wrong {
+  background: #FBDDBC !important;
+  color: #252525 !important;
+}
+
+.cxbadge {
+  color: #252525 !important;
+}
+
+/* Final boss health bar: same track as the progress bars, orange fill */
+.boss-hp-bar {
+  background: #FBF9F3 !important;
+  border: 2.5px solid #252525 !important;
+  border-radius: var(--s-wobble) !important;
+}
+
+.boss-hp-fill {
+  background: #F28C28 !important;
+  background-image: none !important;
+  border-radius: 0 !important;
+}
+
+/* Feedback messages: tinted notes with ink text (coloured text on a tint of itself is unreadable) */
+.feedback, .fb, .feedback-box {
+  border: 2px solid #252525 !important;
+  border-radius: var(--s-wobble-2) !important;
+  box-shadow: none !important;
+  color: #252525 !important;
+}
+
+.feedback.correct, .fb.correct, .fb.ok, .feedback.ok {
+  background: #E2EDC1 !important;
+}
+
+.feedback.wrong, .fb.wrong, .fb.bad, .feedback.bad {
+  background: #FBDDBC !important;
+}
+
+/* ── Step labels ("Case 1 · Black Screen"): brush lettering on a highlighter swipe, like the site's eyebrows ── */
+.stepstage, .rtag, .round-tag, .mc-tag, .case-tag, .ch-tag {
+  position: relative !important;
+  isolation: isolate;
+  display: inline-block !important;
+  background: none !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 2px 10px 1px !important;
+  font-family: var(--s-brush) !important;
+  font-size-adjust: 0.5;
+  font-weight: 400 !important;
+  letter-spacing: 0.01em !important;
+  text-transform: none !important;
+  color: #252525 !important;
+  rotate: -1.5deg;
+}
+
+.stepstage::before, .rtag::before, .round-tag::before, .mc-tag::before, .case-tag::before, .ch-tag::before {
+  content: '' !important;
+  position: absolute;
+  inset: 0 -3px;
+  z-index: -1;
+  background: #FFC12E;
+  -webkit-mask: var(--s-hl-mask) no-repeat 50% 50% / 100% 100%;
+  mask: var(--s-hl-mask) no-repeat 50% 50% / 100% 100%;
+}
+
+/* ── Tags & counters: typewritten labels on slips of paper ── */
+.scorepill, .mode-badge, .badge, .goal-chip, .tr-tag, .lr-badge {
+  background: #F0EDE4 !important;
+  color: #252525 !important;
+  border: 1.5px solid #252525 !important;
+  border-radius: 4px !important;
+  box-shadow: none !important;
+  font-family: var(--s-type) !important;
+  font-weight: 400 !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+  rotate: -1.5deg;
+}
+
+/* Step rail at the top of a lesson */
+.pchip, #steprail .step-chip, .step-chip {
+  background: #FBF9F3 !important;
+  color: #252525 !important;
+  border: 1.5px solid #252525 !important;
+  border-radius: 4px !important;
+  box-shadow: none !important;
+  font-family: var(--s-type) !important;
+  font-weight: 400 !important;
+}
+
+.pchip .num {
+  background: #E6E1D3 !important;
+  color: #252525 !important;
+}
+
+.pchip.cur, #steprail .step-chip.active, #steprail .step-chip.cur, .step-chip.active {
+  background: #FFC12E !important;
+  box-shadow: 2px 2px 0 #252525 !important;
+}
+
+.pchip.cur .num {
+  background: #252525 !important;
+  color: #FBF9F3 !important;
+}
+
+.pchip.done, #steprail .step-chip.done, .step-chip.done {
+  background: #E2EDC1 !important;
+}
+
+.pchip.done .num {
+  background: #A5C94B !important;
+}
+
+#procbar {
+  background: #F0EDE4 !important;
+  box-shadow: none !important;
+  border-bottom: 2px solid #252525 !important;
+}
+
+/* Phones: keep the step bar on one scrollable row, clear of the language / exit controls (top right) */
+@media (max-width: 640px) {
+  #procbar {
+    padding-right: 150px !important;
+  }
+
+  #steprail {
+    justify-content: flex-start !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  #steprail::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* ── Progress bars: marker-outlined track, lime fill ── */
+.learn-progress, .prog-track, .progress-bar, .pbar-track, .bar-track {
+  background: #FBF9F3 !important;
+  border: 2.5px solid #252525 !important;
+  border-radius: var(--s-wobble) !important;
+  box-shadow: none !important;
+  overflow: hidden;
+}
+
+.learn-prog-fill, .prog-fill, .progress-fill, .pbar-fill, .bar-fill {
+  background: #A5C94B !important;
+  background-image: none !important;
+  border: none !important;
+  border-radius: 0 !important;
+  transition: width 400ms var(--s-ease) !important;
+}
+
+/* ── Inputs ── */
+input[type="text"], input[type="email"], input[type="password"], input[type="search"], textarea, select {
+  background: #FBF9F3 !important;
+  color: #252525 !important;
+  border: 2.5px solid #252525 !important;
+  border-radius: var(--s-wobble-2) !important;
+  box-shadow: none !important;
+}
+
+input:focus, textarea:focus, select:focus {
+  background: #FFFFFF !important;
+  outline: none !important;
+  box-shadow: 4px 5px 0 #FFC12E !important;
+}
+
+/* ── Interactive props inside lessons (IT Doctor's plug, app icons, Wi-Fi list) ── */
+.plug {
+  background: #FFEDBD !important;
+  color: #252525 !important;
+  border: 2.5px dashed #252525 !important;
+  border-radius: var(--s-wobble-2) !important;
+}
+
+.plug.in {
+  background: #E2EDC1 !important;
+  border-style: solid !important;
+}
+
+.appicon, .wifi-net {
+  background: #FBF9F3 !important;
+  border: 2px solid #252525 !important;
+  border-radius: var(--s-wobble-2) !important;
+}
+
+.appicon.bad {
+  background: #FBDDBC !important;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .appicon:hover, .wifi-net:hover {
+    background: #FFEDBD !important;
+  }
+}
+
+/* ── Speakers: the site's wobbly gold button with a line icon ── */
+.dlf-say, .opt-spk, #dlfSpk {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  width: 30px !important;
+  height: 30px !important;
+  min-width: 30px !important;
+  padding: 0 !important;
+  margin-left: 6px !important;
+  vertical-align: middle !important;
+  border-radius: 50% 46% 52% 44% / 48% 52% 46% 54% !important;
+  border: 2px solid #252525 !important;
+  background: #FFC12E !important;
+  box-shadow: 2px 2px 0 #252525 !important;
+  color: transparent !important;
+  font-size: 0 !important;
+  font-size-adjust: none !important; /* inherited from brush buttons it would give the hidden 🔊 a width */
+  letter-spacing: 0 !important;
+  line-height: 0 !important;
+  cursor: pointer;
+  animation: none !important;
+  transform: none !important;
+  transition: translate 140ms var(--s-ease), box-shadow 140ms var(--s-ease), background-color 180ms ease !important;
+}
+
+.dlf-say::before, .opt-spk::before, #dlfSpk::before {
+  content: '' !important;
+  flex: 0 0 auto;
+  width: 15px !important;
+  height: 15px !important;
+  background: #252525;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolygon points='11 5 6 9 2 9 2 15 6 15 11 19 11 5'/%3E%3Cpath d='M15.54 8.46a5 5 0 0 1 0 7.07'/%3E%3Cpath d='M19.07 4.93a10 10 0 0 1 0 14.14'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolygon points='11 5 6 9 2 9 2 15 6 15 11 19 11 5'/%3E%3Cpath d='M15.54 8.46a5 5 0 0 1 0 7.07'/%3E%3Cpath d='M19.07 4.93a10 10 0 0 1 0 14.14'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+#dlfSpk.muted::before {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolygon points='11 5 6 9 2 9 2 15 6 15 11 19 11 5'/%3E%3Cpath d='M23 9l-6 6'/%3E%3Cpath d='M17 9l6 6'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolygon points='11 5 6 9 2 9 2 15 6 15 11 19 11 5'/%3E%3Cpath d='M23 9l-6 6'/%3E%3Cpath d='M17 9l6 6'/%3E%3C/svg%3E");
+}
+
+#dlfSpk {
+  position: fixed !important;
+  top: 12px !important;
+  left: 12px !important;
+  right: auto !important;
+  width: 40px !important;
+  height: 40px !important;
+  margin: 0 !important;
+  opacity: 1 !important;
+}
+
+#dlfSpk.muted {
+  background: #FBF9F3 !important;
+}
+
+#dlfSpk::before {
+  width: 19px !important;
+  height: 19px !important;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .dlf-say:hover, .opt-spk:hover, #dlfSpk:hover {
+    background: #38B5ED !important;
+  }
+}
+
+.dlf-say:active, .opt-spk:active, #dlfSpk:active {
+  translate: 2px 2px;
+  box-shadow: 0 0 0 #252525 !important;
+}
+
+.dlf-say.playing, .opt-spk.playing {
+  background: #A5C94B !important;
+}
+
+/* ── Celebration card: a big note ── */
+.dlf-cong {
+  background: rgba(37, 37, 37, 0.55) !important;
+  backdrop-filter: none !important;
+}
+
+.dlf-cong-card {
+  background: #FBF9F3 !important;
+  border: 3px solid #252525 !important;
+  border-radius: var(--s-wobble) !important;
+  box-shadow: 8px 9px 0 #252525 !important;
+}
+
+.dlf-cong-sub {
+  color: #3A3835 !important;
+}
+
+.dlf-mini {
+  background: #FBF9F3 !important;
+  border: 2.5px solid #252525 !important;
+  border-radius: var(--s-wobble-2) !important;
+  box-shadow: 4px 5px 0 #252525 !important;
+  color: #252525 !important;
+  font-family: var(--s-brush) !important;
+  font-size-adjust: 0.5;
+}
+
+/* ── Standalone Language Toggle (EN | ไทย) — same as the site header ── */
+.dlf-lang-toggle {
+  position: fixed !important;
+  top: 12px !important;
+  right: 12px !important;
+  z-index: 9999 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  padding: 3px !important;
+  background: #F0EDE4 !important;
+  border: 2.5px solid #252525 !important;
+  border-radius: var(--s-wobble) !important;
+  box-shadow: 3px 4px 0 #252525 !important;
+  gap: 2px !important;
+}
+
+.dlf-lang-btn {
+  border: none !important;
+  background: transparent !important;
+  color: #252525 !important;
+  font-family: var(--s-brush) !important;
+  font-size: 17px !important;
+  line-height: 1 !important;
+  padding: 5px 9px !important;
+  border-radius: 6px !important;
+  cursor: pointer !important;
+}
+
+.dlf-lang-btn.active {
+  background: #FFC12E !important;
+  box-shadow: inset 0 0 0 1.5px #252525 !important;
+}
+
+/* ── Lesson pickers ── */
+.lesson-row {
+  background: #FBF9F3 !important;
+  border: 2.5px solid #252525 !important;
+  border-radius: 3px !important;
+  box-shadow: 4px 5px 0 #252525 !important;
+  transition: translate 300ms var(--s-bounce), box-shadow 200ms var(--s-ease) !important;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .lesson-row:hover {
+    transform: none !important;
+    translate: 0 -3px;
+    box-shadow: 6px 8px 0 #252525 !important;
+  }
+}
+
+.lesson-row:active {
+  transform: none !important;
+  translate: 3px 4px;
+  box-shadow: 1px 1px 0 #252525 !important;
+}
+
+/* Segmented tabs / toggles: paper when off, gold when on (like EN | ไทย) */
+.tab-btn {
+  background: #FBF9F3 !important;
+  border: 2px solid #252525 !important;
+  border-radius: var(--s-wobble-2) !important;
+  color: #252525 !important;
+  box-shadow: none !important;
+  font-family: var(--s-brush) !important;
+  font-size-adjust: 0.5;
+}
+
+.tab-btn.active, .ctrl-btn.active {
+  background: #FFC12E !important;
+  border: 2px solid #252525 !important;
+  color: #252525 !important;
+  box-shadow: 2px 3px 0 #252525 !important;
+}
+
+/* ── Screen transitions ──
+   Screen switches (intro → game → results) are occasional: keep the page-turn, but not on the very
+   first screen (the lesson overlay is already rising in). Question swaps happen tens of times per
+   lesson, so they only settle in quickly. */
+.ed-ready .screen.active:not(.ed-first),
+.ed-ready .step.active:not(.ed-first),
+.ed-ready .stage.active:not(.ed-first),
+.ed-ready .phase.active:not(.ed-first),
+.ed-ready .view.active:not(.ed-first) {
+  transform-origin: left center !important;
+  animation: bookTurnIn 320ms cubic-bezier(0.22, 1, 0.36, 1) both !important;
+}
+
+.ed-ready .ed-enter {
+  animation: edSettleIn 180ms cubic-bezier(0.22, 1, 0.36, 1) both !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ed-ready .screen.active:not(.ed-first),
+  .ed-ready .step.active:not(.ed-first),
+  .ed-ready .stage.active:not(.ed-first),
+  .ed-ready .phase.active:not(.ed-first),
+  .ed-ready .view.active:not(.ed-first),
+  .ed-ready .ed-enter {
+    animation: edFadeInGame 160ms ease-out both !important;
+  }
+
+  :is(.btn, .opt, .choice, .mcopt, .optbtn, .act-btn, .dlf-say, .opt-spk, .lesson-row, .mode-card) {
+    transition-property: background-color, box-shadow !important;
+  }
+}
+
+/* ── Lesson menus: use the width, and let the last row stretch so no hole is left ── */
+.screen:not(.wide-step) {
+  max-width: min(94vw, 1040px) !important;
+}
+
+.modes-grid {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 20px !important;
+}
+
+.modes-grid > .mode-card {
+  flex: 1 1 280px;
+}
+
+/* Subtitle, goal note and card descriptions in the site's handwritten voice */
+.sub, .subtitle, .intro-sub, .start-sub, .res-sub, .part-desc, .panel-sub, .lr-desc, .mode-desc, .goal-text, .screen > p, .screen > div > p {
+  font-family: var(--s-hand) !important;
+  font-size: 18px !important;
+  line-height: 1.55 !important;
+}
+
+.goal-box {
+  align-items: center !important;
+  padding: 16px 20px !important;
+  margin-bottom: 20px !important;
+}
+
+/* ── Stepped lessons: let the page scroll (some games lock it) and use the width ── */
+html, body {
+  height: auto !important;
+  overflow: visible !important; /* keeps the step bar stuck to the top */
+}
+
+body {
+  min-height: 100dvh;
+}
+
+body > .stage {
+  max-width: 1080px !important;
+}
+
+body > .stage > .panel {
+  max-width: min(94vw, 1040px) !important;
+}
+
+/* Keyboard keys the lesson points at: the site's gold, like the EN toggle */
+.key.highlight {
+  background: #FFC12E !important;
+  background-image: none !important;
+  border-color: #252525 !important;
+  color: #252525 !important;
+  box-shadow: 2px 3px 0 #252525 !important;
+}
+
+.key.highlight .key-main, .key.highlight .key-sub, .key.highlight .key-alt-th {
+  color: #252525 !important;
+}
+
+} /* end @layer ed */
+
+@keyframes bookTurnIn {
+  0% {
+    opacity: 0;
+    transform: perspective(1100px) rotateY(-6deg) translateX(12px);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes edSettleIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes edFadeInGame {
+  from { opacity: 0; }
+}
