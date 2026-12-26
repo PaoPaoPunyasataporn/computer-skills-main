@@ -143,13 +143,13 @@
   "พิมพ์ผสมผสานเป็นคำภาษาอังกฤษสั้นๆ": "Practice typing short English words",
   "พิมพ์ตามคำศัพท์ภาษาอังกฤษที่ปรากฏให้ครบถ้วน": "Type each English word shown on screen",
   "แป้นเหย้าภาษาไทย — มือซ้าย": "Thai Home Row — Left Hand",
-  "ฝ ห ก ด — แป้นฐานควบคุมฝั่งนิ้วมือซ้าย": "ฟ ห ก ด — Left-hand Thai home keys",
+  "ฟ ห ก ด — แป้นฐานควบคุมฝั่งนิ้วมือซ้าย": "ฟ ห ก ด — Left-hand Thai home keys",
   "เคาะเฉพาะอักษรแป้นฐานเหย้ามือซ้าย ฟ ห ก ด": "Type only the left-hand Thai home keys: ฟ ห ก ด",
   "เคาะเฉพาะอักษรแป้นฐานเหย้ามือซ้าย": "Type only the left-hand Thai home keys",
   "ฟหกด": "ฟหกด",
   "แป้นเหย้าภาษาไทย — มือขวา": "Thai Home Row — Right Hand",
-  "่ า ส ว — แป้นฐานควบคุมฝั่งนิ้วมือขวา": "่ า ส ว — Right-hand Thai home keys",
-  "เคาะเฉพาะสระและอักษรเหย้าฝั่งมือขวา ่ า ส ว": "Type only the right-hand Thai home keys: ่ า ส ว",
+  "้ ่ า ส ว — แป้นฐานควบคุมฝั่งนิ้วมือขวา": "้ ่ า ส ว — Right-hand Thai home keys",
+  "เคาะเฉพาะสระและอักษรเหย้าฝั่งมือขวา ้ ่ า ส ว": "Type only the right-hand Thai home keys: ้ ่ า ส ว",
   "เคาะเฉพาะสระและอักษรเหย้าฝั่งมือขวา": "Type only the right-hand Thai home keys",
   "่้าสว": "่้าสว",
   "แป้นเหย้าสลับสองมือ": "Thai Home Row — Both Hands",
@@ -163,7 +163,7 @@
   "แล้วดึงนิ้วกลับ": "then return your fingers",
   "แถวล่างภาษาไทย": "Thai Bottom Row",
   "ผ ป แ อ ิ ื ท ม ใ ฝ": "ผ ป แ อ ิ ื ท ม ใ ฝ",
-  "ขยับนิ้วลงไปกดแถวล่าง ผปแอะิืทมใฝ แล้วดึงนิ้วกลับ": "Reach down to type ผปแอะิืทมใฝ, then return to the home row",
+  "ขยับนิ้วลงไปกดแถวล่าง ผปแอิืทมใฝ แล้วดึงนิ้วกลับ": "Reach down to type ผปแอิืทมใฝ, then return to the home row",
   "ขยับนิ้วลงไปกดแถวล่าง": "Reach down to type the bottom row",
   "ฝึกพิมพ์ประโยคคำไทยสั้น": "Free Thai Words Practice",
   "พิมพ์ผสมผสานประโยคคำไทยขั้นพื้นฐาน": "Practice typing basic Thai words",
@@ -213,5 +213,6 @@
   "',s:'~',th:'_',ths:'%'},{k:'1',s:'!',th:'ๅ',ths:'+'},{k:'2',s:'@',th:'/',ths:'๑'},{k:'3',s:'#',th:'_ิ',ths:'๒'},{k:'4',s:'$',th:'_ุ',ths:'๓'},{k:'5',s:'%',th:'ถ',ths:'๔'},{k:'6',s:'^',th:'_ุ',ths:'ู'},{k:'7',s:'&',th:'_ึ',ths:'฿'},{k:'8',s:'*',th:'ค',ths:'๕'},{k:'9',s:'(',th:'ต',ths:'๖'},{k:'0',s:')',th:'จ',ths:'๗'},{k:'-',s:'_',th:'ข',ths:'๘'},{k:'=',s:'+',th:'ช',ths:'๙'},{k:'Backspace',display:'⌫',wide:'wide-bksp'} ], [ {k:'Tab',display:'Tab',wide:'wide-15'},{k:'q',th:'ๆ',ths:'๐'},{k:'w',th:'ไ',ths:'\"'},{k:'e',th:'ำ',ths:'ฎ'},{k:'r',th:'พ',ths:'ฑ'},{k:'t',th:'ะ',ths:'ธ'},{k:'y',th:'ั',ths:'ํ'},{k:'u',th:'ี',ths:'๊'},{k:'i',th:'ร',ths:'ณ'},{k:'o',th:'น',ths:'ฯ'},{k:'p',th:'ย',ths:'ญ'},{k:'[',s:'{',th:'บ',ths:'ฐ'},{k:']',s:'}',th:'ล',ths:','},{k:'\\\\',s:'|',th:'ฃ',ths:'ฅ',wide:'wide-15'} ], [ {k:'CapsLock',display:'Caps',wide:'wide-caps'}, {k:'a',th:'ฟ',ths:'ฤ',home:true},{k:'s',th:'ห',ths:'ฆ',home:true},{k:'d',th:'ก',ths:'ฏ',home:true},{k:'f',th:'ด',ths:'โ',home:true},{k:'g',th:'เ',ths:'ฌ',home:true}, {k:'h',th:'้',ths:'็',home:true},{k:'j',th:'่',ths:'๋',home:true},{k:'k',th:'า',ths:'ษ',home:true},{k:'l',th:'ส',ths:'ศ',home:true},{k:';',s:':',th:'ว',ths:'ซ',home:true},{k:\"'\",s:'\"',th:'ง',ths:'.',home:true}, {k:'Enter',display:'Enter ↵',wide:'wide-enter'} ], [ {k:'ShiftL',display:'Shift ⇧',wide:'wide-shift-l'},{k:'z',th:'ผ',ths:'(',shiftReq:true},{k:'x',th:'ป',ths:')'},{k:'c',th:'แ',ths:'ฉ'},{k:'v',th:'อ',ths:'ฮ'},{k:'b',th:'ิ',ths:'ฺ'},{k:'n',th:'ื',ths:'์'},{k:'m',th:'ท',ths:'?',shiftReq:true},{k:',',s:'": "',s:'~',th:'_',ths:'%'},{k:'1',s:'!',th:'ๅ',ths:'+'},{k:'2',s:'@',th:'/',ths:'๑'},{k:'3',s:'#',th:'_ิ',ths:'๒'},{k:'4',s:'$',th:'_ุ',ths:'๓'},{k:'5',s:'%',th:'ถ',ths:'๔'},{k:'6',s:'^',th:'_ุ',ths:'ู'},{k:'7',s:'&',th:'_ึ',ths:'฿'},{k:'8',s:'*',th:'ค',ths:'๕'},{k:'9',s:'(',th:'ต',ths:'๖'},{k:'0',s:')',th:'จ',ths:'๗'},{k:'-',s:'_',th:'ข',ths:'๘'},{k:'=',s:'+',th:'ช',ths:'๙'},{k:'Backspace',display:'⌫',wide:'wide-bksp'} ], [ {k:'Tab',display:'Tab',wide:'wide-15'},{k:'q',th:'ๆ',ths:'๐'},{k:'w',th:'ไ',ths:'\"'},{k:'e',th:'ำ',ths:'ฎ'},{k:'r',th:'พ',ths:'ฑ'},{k:'t',th:'ะ',ths:'ธ'},{k:'y',th:'ั',ths:'ํ'},{k:'u',th:'ี',ths:'๊'},{k:'i',th:'ร',ths:'ณ'},{k:'o',th:'น',ths:'ฯ'},{k:'p',th:'ย',ths:'ญ'},{k:'[',s:'{',th:'บ',ths:'ฐ'},{k:']',s:'}',th:'ล',ths:','},{k:'\\\\',s:'|',th:'ฃ',ths:'ฅ',wide:'wide-15'} ], [ {k:'CapsLock',display:'Caps',wide:'wide-caps'}, {k:'a',th:'ฟ',ths:'ฤ',home:true},{k:'s',th:'ห',ths:'ฆ',home:true},{k:'d',th:'ก',ths:'ฏ',home:true},{k:'f',th:'ด',ths:'โ',home:true},{k:'g',th:'เ',ths:'ฌ',home:true}, {k:'h',th:'้',ths:'็',home:true},{k:'j',th:'่',ths:'๋',home:true},{k:'k',th:'า',ths:'ษ',home:true},{k:'l',th:'ส',ths:'ศ',home:true},{k:';',s:':',th:'ว',ths:'ซ',home:true},{k:\"'\",s:'\"',th:'ง',ths:'.',home:true}, {k:'Enter',display:'Enter ↵',wide:'wide-enter'} ], [ {k:'ShiftL',display:'Shift ⇧',wide:'wide-shift-l'},{k:'z',th:'ผ',ths:'(',shiftReq:true},{k:'x',th:'ป',ths:')'},{k:'c',th:'แ',ths:'ฉ'},{k:'v',th:'อ',ths:'ฮ'},{k:'b',th:'ิ',ths:'ฺ'},{k:'n',th:'ื',ths:'์'},{k:'m',th:'ท',ths:'?',shiftReq:true},{k:',',s:'",
   "',th:'ใ',ths:'ฬ'},{k:'/',s:'?',th:'ฝ',ths:'ฦ'},{k:'ShiftR',display:'⇧ Shift',wide:'wide-shift-r'} ], [ {k:'Ctrl',display:'Ctrl',wide:'wide-15'},{k:'Alt',display:'Alt',wide:'wide-15'},{k:' ',display:'SPACE',wide:'space'},{k:'AltR',display:'Alt',wide:'wide-15'},{k:'CtrlR',display:'Ctrl',wide:'wide-15'} ] ]; // Finger assignments const FINGER_MAP = { '": "',th:'ใ',ths:'ฬ'},{k:'/',s:'?',th:'ฝ',ths:'ฦ'},{k:'ShiftR',display:'⇧ Shift',wide:'wide-shift-r'} ], [ {k:'Ctrl',display:'Ctrl',wide:'wide-15'},{k:'Alt',display:'Alt',wide:'wide-15'},{k:' ',display:'SPACE',wide:'space'},{k:'AltR',display:'Alt',wide:'wide-15'},{k:'CtrlR',display:'Ctrl',wide:'wide-15'} ] ]; // Finger assignments const FINGER_MAP = { '",
   "กดคีย์ลัดสำหรับทำการ": "Press the shortcut for",
-  "พิมพ์ผิด! ลองกดใหม่อีกครั้ง": "Wrong key! Try again"
+  "พิมพ์ผิด! ลองกดใหม่อีกครั้ง": "Wrong key! Try again",
+  "แป้นพิมพ์ยังเป็นภาษาอังกฤษอยู่ กด Alt + Shift (หรือปุ่ม ` มุมซ้ายบน) เพื่อสลับเป็นภาษาไทย แล้วลองอีกครั้ง": "The keyboard is still in English. Press Alt + Shift (or the ` key at the top left) to switch to Thai, then try again."
 }

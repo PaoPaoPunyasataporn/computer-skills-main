@@ -42,6 +42,7 @@ function setup(){
   $('csCreate').onclick=function(){
     var n=Object.keys(rules).filter(function(k){return rules[k];}).length;
     if(n<2){ $('csErr').textContent=CS_S.needRules; return; }
+    window.csRuleN=n;   // the lesson scores stars from how many good-practice rules were set
     gemName=($('csName').value||'').trim()||CS_S.defName; chat();
   };
 }

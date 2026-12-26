@@ -42,7 +42,11 @@ export default function GameOverlay({
         if (Number.isFinite(n)) lessonStars.current = Math.max(0, Math.min(3, Math.round(n)));
         return;
       }
-      if (d && typeof d === 'object' && d.type === 'cs-boss-complete') {
+      if (
+        d && typeof d === 'object' && d.type === 'cs-boss-complete' &&
+        e.origin === window.location.origin &&
+        e.source === frameRef.current?.contentWindow
+      ) {
         const correct = Number(d.correct);
         const total = Number(d.total);
         const percent = Number(d.percent);

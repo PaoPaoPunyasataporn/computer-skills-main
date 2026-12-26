@@ -428,6 +428,9 @@ function nextRound(){
 
 // ===== Step 4: finish =====
 function finishGame(){
+  // The practice step is the chat simulation, which has no wrong answers; score the setup instead:
+  // 3+ rules = a well-instructed assistant (3 stars), the 2-rule minimum = 2 stars.
+  if (window.csRuleN) wrongCount = window.csRuleN >= 3 ? 0 : 4;
   window.dlfStars = wrongCount <= 2 ? 3 : wrongCount <= 5 ? 2 : 1;
   document.querySelectorAll('.panel[data-step]').forEach(p=>p.style.display='none');
   $('resEmoji').textContent = window.dlfStars === 3 ? '🏆' : window.dlfStars === 2 ? '🎉' : '🌟';

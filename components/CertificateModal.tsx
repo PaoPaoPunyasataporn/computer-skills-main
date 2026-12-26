@@ -30,6 +30,8 @@ export default function CertificateModal({
   const [downloading, setDownloading] = useState(false);
   const [downloaded, setDownloaded] = useState(false);
   const [errKey, setErrKey] = useState<'grade' | 'name' | 'download' | null>(null);
+  const [recording, setRecording] = useState(false);
+  const [recordFailed, setRecordFailed] = useState(false);
 
   const scoreText = score ? `${score.correct}/${score.total} (${score.percent}%)` : null;
   const issuedDate = new Date().toLocaleDateString('en-GB', {
@@ -63,6 +65,15 @@ export default function CertificateModal({
     setErrKey(null);
     setIssued(clean);
     setBusy(false);
+    await record(clean);
+  }
+
+  // Send the result to the teacher dashboard. The certificate itself still shows if
+  // this fails, but the student is told and can retry, so a teacher never silently
+  // misses a certified student.
+  async function record(clean: string) {
+    setRecording(true);
+    setRecordFailed(false);
     try {
       const response = await fetch('/api/certify', {
         method: 'POST',
@@ -76,9 +87,12 @@ export default function CertificateModal({
           lessons: Object.fromEntries(Object.entries(getProgressMap()).map(([code, e]) => [code, e.stars])),
         }),
       });
-      if (!response.ok) console.error('Could not record certification');
-    } catch {
-      console.error('Could not record certification');
+      if (!response.ok) throw new Error('certify failed: ' + response.status);
+    } catch (e) {
+      console.error('Could not record certification', e);
+      setRecordFailed(true);
+    } finally {
+      setRecording(false);
     }
   }
 
@@ -206,6 +220,16 @@ export default function CertificateModal({
             </button>
           </div>
           {errText && <div style={{ color: 'var(--danger)', fontSize: 14 }}>{errText}</div>}
+          {recordFailed && (
+            <div role="alert" style={{ color: 'var(--danger)', fontSize: 14, textAlign: 'center' }}>
+              {lang === 'th'
+                ? 'ยังบันทึกผลให้ครูไม่สำเร็จ ดาวน์โหลดใบประกาศได้ตามปกติ แต่กรุณากดลองใหม่เพื่อให้ครูเห็นชื่อของคุณ'
+                : "We couldn't save your result for your teacher yet. You can still download your certificate, but please try again so your teacher sees your name."}{' '}
+              <button type="button" className="btn-secondary" disabled={recording} onClick={() => record(issued)}>
+                {recording ? '...' : lang === 'th' ? 'ลองใหม่' : 'Try again'}
+              </button>
+            </div>
+          )}
         </div>
       </div>
     );

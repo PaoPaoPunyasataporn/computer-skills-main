@@ -27,8 +27,10 @@ const nextConfig = {
     return [
       { source: '/:path*', headers: securityHeaders },
       { source: '/games/:path*', headers: gameFrameHeaders },
-      // Let browsers reuse lesson files instead of re-asking on every open.
-      { source: '/games/_lib/:path*', headers: cache('public, max-age=300, stale-while-revalidate=86400') },
+      // Lesson scripts and translation dictionaries must always be revalidated (a cheap 304 when
+      // unchanged). Serving a stale copy let a new script run against an old dictionary, which
+      // showed half-translated text after a deploy.
+      { source: '/games/_lib/:path*', headers: cache('public, max-age=0, must-revalidate') },
       { source: '/games/img/:path*', headers: cache('public, max-age=86400, stale-while-revalidate=604800') },
       { source: '/games/audio/:path*', headers: cache('public, max-age=2592000') },
     ];
