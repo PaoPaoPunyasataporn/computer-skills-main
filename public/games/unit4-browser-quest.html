@@ -39,7 +39,9 @@ body{font-family:'Sarabun',sans-serif;background:radial-gradient(1000px 620px at
 .tl-green{background:#28C840;}
 
 .tabs-container{display:flex;align-items:center;gap:4px;flex:1;overflow:hidden;}
-.browser-tabs{display:flex;gap:2px;}
+.browser-tabs{display:flex;gap:2px;min-width:0;flex:0 1 auto;overflow:hidden;}
+.browser-tabs .browser-tab{min-width:0;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.tabs-container .new-tab-btn{flex:0 0 28px;width:28px;height:28px;}
 .browser-tab{background:#DEE2E6;border-radius:8px 8px 0 0;padding:6px 14px;font-size:11px;color:var(--text2);border:1px solid #CBD5E1;border-bottom:none;display:flex;align-items:center;gap:6px;cursor:pointer;transition:all 0.15s;max-width:140px;overflow:hidden;white-space:nowrap;position:relative;}
 .browser-tab.active-tab{background:white;color:var(--text);font-weight:500;border-color:var(--border);z-index:2;}
 .browser-tab .tab-close{color:var(--text3);font-size:12px;margin-left:4px;border-radius:50%;width:14px;height:14px;display:flex;align-items:center;justify-content:center;transition:background 0.1s;}

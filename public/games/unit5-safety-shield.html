@@ -135,7 +135,9 @@ body{
 .ans-rule{background:rgba(255,255,255,0.02);padding:12px;border-radius:8px;font-size:13px;color:var(--warn);border:1px solid var(--border);line-height:1.5;}
 
 /* ── INTERACTION FOOTER ── */
-.choice-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;}
+.choice-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:100%;}
+.choice-row .btn-action{overflow-wrap:anywhere;}
+@media (max-width:420px){.choice-row{grid-template-columns:minmax(0,1fr);}}
 .btn-action{
   padding:14px;
   border-radius:8px;

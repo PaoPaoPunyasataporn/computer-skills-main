@@ -43,6 +43,7 @@ function AiHomeInner() {
 
   function closeModuleView() {
     // Hard navigation sidesteps the Next.js 16.2+ static query-string cache issue (vercel/next.js#92187).
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- deliberate hard navigation (see above)
     window.location.href = '/ai';
   }
 

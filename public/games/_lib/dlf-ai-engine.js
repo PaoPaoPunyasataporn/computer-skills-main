@@ -215,6 +215,7 @@
     if(!txt||txt.length<2||txt.length>220) return;
     if(!/[฀-๿]/.test(txt)) return;
     var b=document.createElement('span');b.className='dlf-say';b.textContent='🔊';b.title='อ่านออกเสียง';
+    b.setAttribute('role','button');b.tabIndex=0;b.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();b.click();}};
     b.setAttribute('data-dlf', txt);
     b.onclick=function(ev){ev.stopPropagation();
       b.classList.add('playing');dlf.speak(b.getAttribute('data-dlf'));setTimeout(function(){b.classList.remove('playing');},1200);};
@@ -251,7 +252,7 @@
         if(t.length<2||t.length>220||!dlfHadThai(b,t))return;
         if(!b.parentNode)return;
         var s=document.createElement('span');s.className='dlf-say dlf-say-choice';s.textContent='🔊';s.title='อ่านออกเสียง';
-        s.setAttribute('role','button');s.setAttribute('aria-label','อ่านออกเสียง');
+        s.setAttribute('role','button');s.tabIndex=0;s.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();s.click();}};
         s.style.cssText='position:absolute;z-index:3;margin:0;width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-size:14px;cursor:pointer';
         s.onclick=function(ev){ev.stopPropagation();ev.preventDefault();var cur=dlfChoiceText(b);if(!cur)return;
           s.classList.add('playing');dlf.speak(cur);setTimeout(function(){s.classList.remove('playing');},1200);};

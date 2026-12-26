@@ -884,3 +884,6 @@ body > .stage > .panel {
 @keyframes edFadeInGame {
   from { opacity: 0; }
 }
+
+/* keyboard focus ring for the speaker buttons */
+.dlf-say:focus-visible,.dlf-say-choice:focus-visible{outline:3px solid #38B5ED;outline-offset:2px;border-radius:50%;}

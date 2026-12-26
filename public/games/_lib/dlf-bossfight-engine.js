@@ -252,6 +252,7 @@
     if(!/[\u0E00-\u0E7F]/.test(txt)) return;
     if(/^[^\u0E00-\u0E7F]*[\u0E00-\u0E7F ]{0,12}\d+\s*\/\s*\d+/.test(txt)) return; // bare "X/Y" counters
     var b=document.createElement('span');b.className='dlf-say';b.textContent='🔊';b.title='อ่านออกเสียง';
+    b.setAttribute('role','button');b.tabIndex=0;b.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();b.click();}};
     b.setAttribute('data-dlf', txt);
     b.onclick=function(ev){ev.stopPropagation();
       b.classList.add('playing');dlf.speak(b.getAttribute('data-dlf'));setTimeout(function(){b.classList.remove('playing');},1200);};
