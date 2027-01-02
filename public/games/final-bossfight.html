@@ -900,7 +900,7 @@ const PHASES = ['1','2','3','4','5'].map(a=>({
 // ════════ STATE ════════
 // ════════ TEST STATE (certification) ════════
 // Uniform post-answer pause across every game (matches สำรวจคอมพิวเตอร์ / unit1).
-const ANSWER_DELAY = 1000;
+const ANSWER_DELAY = 2800;
 const MAX_WRONG = 3;                  // exceed this many wrong answers => fail & retry the WHOLE test
 const SECTIONS = PHASES.map(p=>({name:p.name, icon:p.boss, bossName:p.bossName}));
 var correct = 0;                      // number of skills demonstrated correctly (for the certificate)

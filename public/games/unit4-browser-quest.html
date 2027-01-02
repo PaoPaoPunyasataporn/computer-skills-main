@@ -423,10 +423,9 @@ function missionSuccess(msg){
 
 function endGame(){
   document.getElementById('progressFill').style.width='100%';
-  // เกมนี้เป็นแบบ "จูงมือทำ" — ภารกิจจะผ่านก็ต่อเมื่อกดถูกเท่านั้น เด็กทุกคนที่เล่นจนจบ
-  // จึงถือว่าทำสำเร็จครบทุกภารกิจ => ให้ 3 ดาวเสมอ (mistakes/hintsUsed ยังนับไว้เป็นสถิติ
-  // แต่ไม่หักดาว)
-  const stars = 3;
+  // Stars follow mistakes plus hints used: 0-1 = 3, 2-4 = 2, otherwise 1.
+  const errors = mistakes + hintsUsed;
+  const stars = errors <= 1 ? 3 : errors <= 4 ? 2 : 1;
   window.dlfStars = stars;
   const sr = document.getElementById('resStars');
   if(sr) sr.textContent = '⭐'.repeat(stars) + '☆'.repeat(3-stars);

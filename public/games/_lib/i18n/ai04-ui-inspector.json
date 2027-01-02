@@ -201,5 +201,12 @@
   "คำตอบจากคำสั่ง 3 ส่วน ตรงระดับชั้นและรูปแบบที่ขอมากกว่าไหม": "Did the 3-part prompt match your grade level and requested format better?",
   "ส่วนไหนของคำสั่ง (ใคร / ทำอะไร / ตอบแบบไหน) ที่เปลี่ยนคำตอบมากที่สุด": "Which part of the prompt (Who / What / How) changed the answer the most?",
   "ภาพที่ได้ตรงกับฉากและแสงที่สั่งไหม และงานของเรายังเหมือนต้นฉบับไหม": "Did the image match the setting and lighting you asked for while keeping your item accurate?",
-  "ภาพที่อัปโหลดจะถูกส่งไปยังบริษัทเจ้าของเครื่องมือ ใช้เฉพาะภาพที่ไม่มีข้อมูลส่วนตัวและไม่ใช่ภาพใบหน้า": "Uploaded images are sent to the company running the tool. Only upload images with no personal info and no faces."
+  "ภาพที่อัปโหลดจะถูกส่งไปยังบริษัทเจ้าของเครื่องมือ ใช้เฉพาะภาพที่ไม่มีข้อมูลส่วนตัวและไม่ใช่ภาพใบหน้า": "Uploaded images are sent to the company running the tool. Only upload images with no personal info and no faces.",
+  "เลือกรุ่นที่ตอบเร็วที่สุด เพราะตอบได้เร็วก็แปลว่าฉลาดและคิดละเอียดกว่า": "Pick the fastest model, because answering quickly means it is smarter and thinks more carefully",
+  "ถ่ายรูปหน้าจอคำตอบแล้วแปะเป็นรูปลงในเอกสารเลย จะได้เหมือนต้นฉบับทุกตัวอักษร": "Screenshot the answer and paste the picture into the document, so it matches the original letter for letter",
+  "เป็นเทรนเนอร์ฟิตเนสมืออาชีพที่เก่งที่สุดในโลก มีประสบการณ์สูงมาก และรู้เรื่องการออกกำลังกายทุกชนิด": "You are the best professional fitness trainer in the world, very experienced, who knows every kind of exercise",
+  "เป็นอาจารย์ดาราศาสตร์ อธิบายระบบสุริยะระดับมหาวิทยาลัยอย่างละเอียดทุกดวง พร้อมสูตรคำนวณวงโคจร": "You are an astronomy professor: explain the solar system at university level, every planet in detail, with orbit formulas",
+  "ขาดเฉพาะส่วนตอบแบบไหน (ยังไม่บอกรูปแบบคำตอบที่ต้องการ)": "Only the answer format is missing (it does not say what shape the answer should take)",
+  "วางรองเท้าบนสนามหญ้าสีเขียวสด กลางแดดจัดมาก ๆ ตอนเที่ยง เพื่อให้ภาพสว่างที่สุด": "Put the shoe on bright green grass in very harsh midday sun, to make the picture as bright as possible",
+  "ใส่ในฉากตลาดนัดที่คนพลุกพล่าน มีป้ายร้านมากมาย แสงแดดจ้า และคงสีของงานเดิมไว้": "Put it in a crowded market scene with lots of shop signs and glaring sun, keeping the original colours"
 }

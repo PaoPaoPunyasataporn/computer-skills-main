@@ -148,5 +148,13 @@
   "เกราะพลังชีวิตหมดลงแล้ว 💀": "Out of shield lives 💀",
   "สถานการณ์ถัดไป →": "Next Scenario →",
   "เสร็จสิ้นการเรียนรู้และทดสอบ 🏆": "Finish Lesson & Quiz 🏆",
-  "🔐 พาร์ท 3: รหัสผ่านและการยืนยันตัวตน (Passwords & 2FA)": "🔐 Part 3: Passwords and Verification (Passwords & 2FA)"
+  "🔐 พาร์ท 3: รหัสผ่านและการยืนยันตัวตน (Passwords & 2FA)": "🔐 Part 3: Passwords and Verification (Passwords & 2FA)",
+  "ครูประจำชั้นแจ้งการบ้านในกลุ่มห้องเรียน": "Your class teacher posts homework in the class group",
+  "ครูประจำชั้นส่งข้อความในกลุ่มห้องเรียนที่ครูเป็นคนสร้างเอง:\n\"พรุ่งนี้อย่าลืมนำสมุดวิทยาศาสตร์มา และอ่านบทที่ 3 หน้า 24-27 ล่วงหน้า\"\n\n(ไม่มีลิงก์ ไม่ขอเงิน และไม่ขอข้อมูลส่วนตัว)": "Your class teacher sends a message in the class group they created:\n\"Remember to bring your science notebook tomorrow, and read chapter 3, pages 24-27, beforehand.\"\n\n(No link, no money, no personal details requested.)",
+  "ข้อความมาจากผู้ส่งที่เรารู้จัก ในกลุ่มที่ถูกต้อง เป็นเรื่องเรียนตามปกติ และไม่ได้ขอให้คลิกลิงก์ โอนเงิน หรือส่งรหัสใด ๆ": "It comes from someone you know, in the right group, about normal schoolwork, and it does not ask you to tap a link, send money or share a code.",
+  "ดูว่าใครส่ง ส่งที่ไหน และขออะไรจากเรา ถ้ายังไม่แน่ใจให้ถามครูโดยตรง": "Check who sent it, where, and what they want from you. If unsure, ask your teacher directly.",
+  "การแจ้งเตือนอัปเดตระบบในเมนูตั้งค่า": "A system update notice in your Settings menu",
+  "น้องเปิดเมนู \"ตั้งค่า\" ของโทรศัพท์เอง แล้วพบว่ามีการอัปเดตระบบปฏิบัติการรุ่นใหม่จากผู้ผลิตเครื่อง พร้อมรายละเอียดว่าแก้ไขช่องโหว่ด้านความปลอดภัย": "You open your phone's \"Settings\" menu yourself and find a new system update from the phone maker, saying it fixes security holes.",
+  "การอัปเดตจากเมนูตั้งค่าของเครื่องเองเป็นช่องทางทางการ ช่วยปิดช่องโหว่ที่คนร้ายอาจใช้โจมตี ต่างจากลิงก์ดาวน์โหลดที่ส่งมาทางข้อความ": "An update from your own Settings menu is an official channel. It closes holes that attackers could use, unlike a download link sent in a message.",
+  "อัปเดตผ่านเมนูตั้งค่าหรือสโตร์ทางการเท่านั้น และควรบอกผู้ปกครองก่อนติดตั้ง": "Update only through Settings or the official store, and tell a parent before installing."
 }

@@ -656,9 +656,8 @@ function endLesson(){
   // แม่นยำจริง = กดถูก / (กดถูก + กดผิด)
   const acc = Math.round(correct / Math.max(1, correct + mistakes) * 100);
 
-  // ⭐ บทเรียนพิมพ์เป็นแบบ "มีคนนำทาง" — ไปต่อได้เมื่อกดปุ่มถูกเท่านั้น เด็กจึงทำสำเร็จเสมอ
-  //    เมื่อเรียนจบให้ 3 ดาวทุกครั้ง (จำนวนที่พิมพ์ผิดยังใช้คำนวณ % ความแม่นยำตามจริง)
-  const stars = 3;
+  // Stars follow typing accuracy: 90%+ = 3, 75%+ = 2, otherwise 1.
+  const stars = acc >= 90 ? 3 : acc >= 75 ? 2 : 1;
   window.dlfStars = stars;
 
   document.getElementById('resStars').textContent = '⭐'.repeat(stars) + '☆'.repeat(3 - stars);
